@@ -1,0 +1,142 @@
+{
+  "frontend": {
+    "mcq": [
+      { "question": "Which React hook prevents a calculation from re-running unless its dependencies change?", "options": ["useEffect", "useMemo", "useRef", "useReducer"], "answer": "useMemo", "explanation": "useMemo memoizes computed values and recalculates only when listed dependencies change." },
+      { "question": "Which CSS layout system is best for coordinating both rows and columns at once?", "options": ["Flexbox", "CSS Grid", "Float", "Inline-block"], "answer": "CSS Grid", "explanation": "CSS Grid is two-dimensional, while Flexbox is designed for one-dimensional rows or columns." },
+      { "question": "What does the 'key' prop help React do during list rendering?", "options": ["Apply CSS styles", "Track item identity across re-renders", "Persist state to localStorage", "Enable event bubbling"], "answer": "Track item identity across re-renders", "explanation": "Stable keys let React efficiently match updated, added, or removed list items." },
+      { "question": "Which HTTP method is safest for fetching data without side effects?", "options": ["POST", "PUT", "GET", "DELETE"], "answer": "GET", "explanation": "GET requests should be safe and idempotent, retrieving data without modifying server state." },
+      { "question": "Which HTML element provides semantic meaning for primary page navigation links?", "options": ["<div class='nav'>", "<section>", "<nav>", "<aside>"], "answer": "<nav>", "explanation": "The <nav> element tells screen readers and search engines where navigation links live." }
+    ],
+    "truefalse": [
+      { "question": "In JavaScript, '===' checks both value and type equality.", "answer": "True", "explanation": "Strict equality (===) avoids implicit type coercion." },
+      { "question": "The useEffect cleanup function runs only when a component first mounts.", "answer": "False", "explanation": "It runs before the effect re-runs and when the component unmounts." },
+      { "question": "Responsive images with loading='lazy' can improve initial page load speed.", "answer": "True", "explanation": "Off-screen images are deferred until the user scrolls near them." }
+    ]
+  },
+  "backend": {
+    "mcq": [
+      { "question": "Which HTTP status code best represents a duplicate resource conflict on signup?", "options": ["400", "401", "403", "409"], "answer": "409", "explanation": "409 Conflict indicates the request conflicts with existing server state, such as an email already registered." },
+      { "question": "Which technique protects passwords safely in a database?", "options": ["Base64 encoding", "Plain MD5", "Slow salted hashing like bcrypt/argon2", "Storing in JWT payload"], "answer": "Slow salted hashing like bcrypt/argon2", "explanation": "bcrypt and argon2 add per-user salts and configurable work factors to resist brute-force attacks." },
+      { "question": "What does an Express error-handling middleware require in its signature?", "options": ["2 arguments", "3 arguments", "4 arguments (err, req, res, next)", "No arguments"], "answer": "4 arguments (err, req, res, next)", "explanation": "Express identifies error middleware strictly by its 4-parameter function signature." },
+      { "question": "What is the primary purpose of database indexing?", "options": ["Encrypt column values", "Speed up read lookups", "Compress JSON payloads", "Prevent HTTP CORS errors"], "answer": "Speed up read lookups", "explanation": "Indexes let the database locate matching rows without scanning the entire collection/table." }
+    ],
+    "truefalse": [
+      { "question": "A 401 status code means authenticated but forbidden, while 403 means unauthenticated.", "answer": "False", "explanation": "401 is Unauthorized (unauthenticated/invalid token); 403 is Forbidden (authenticated but lacks permission)." },
+      { "question": "Rate limiting helps protect APIs from brute-force and abuse traffic.", "answer": "True", "explanation": "Throttling caps requests per user/IP inside a rolling time window." }
+    ]
+  },
+  "devops": {
+    "mcq": [
+      { "question": "Which Docker technique keeps final production images significantly smaller?", "options": ["Running as root", "Multi-stage builds", "Installing dev tools globally", "Skipping .dockerignore"], "answer": "Multi-stage builds", "explanation": "Multi-stage builds discard compilers and build-time artifacts before copying only runtime files." },
+      { "question": "In CI/CD, what does CI stand for?", "options": ["Container Isolation", "Continuous Integration", "Cloud Infrastructure", "Code Indexing"], "answer": "Continuous Integration", "explanation": "CI automatically builds and tests code changes whenever developers merge or push commits." },
+      { "question": "Which Linux command displays currently running processes and live CPU/memory use?", "options": ["ls -la", "chmod", "top / htop", "mkdir"], "answer": "top / htop", "explanation": "top and htop show real-time process resource utilization." },
+      { "question": "What is the role of a reverse proxy such as Nginx?", "options": ["Write unit tests", "Route client traffic to backend services and handle TLS/compression", "Compile Python to bytecode", "Store Git commits"], "answer": "Route client traffic to backend services and handle TLS/compression", "explanation": "Reverse proxies terminate TLS, load balance, compress responses, and shield internal services." }
+    ],
+    "truefalse": [
+      { "question": "API secrets should be committed inside a Dockerfile ENV line for easy deployments.", "answer": "False", "explanation": "Secrets in Dockerfile layers leak into image history; inject them at runtime via secret managers or env vars." },
+      { "question": "Infrastructure as Code (e.g., Terraform) enables reproducible cloud environments.", "answer": "True", "explanation": "Version-controlled manifests let teams provision consistent infrastructure repeatedly." }
+    ]
+  },
+  "cybersecurity": {
+    "mcq": [
+      { "question": "What does XSS stand for?", "options": ["Cross-Site Scripting", "XML Security Standard", "Extended Socket Service", "Cross-Server Sync"], "answer": "Cross-Site Scripting", "explanation": "XSS injects malicious scripts into web pages viewed by other users." },
+      { "question": "Which practice best prevents SQL injection?", "options": ["Longer table names", "Parameterized queries / prepared statements", "Hiding error logs only", "Using HTTP instead of HTTPS"], "answer": "Parameterized queries / prepared statements", "explanation": "Parameterized queries separate code from user data so inputs cannot alter SQL syntax." },
+      { "question": "What does the Principle of Least Privilege state?", "options": ["Every user gets admin access", "Grant only the minimum permissions needed for a task", "Share one password across teams", "Disable logging in production"], "answer": "Grant only the minimum permissions needed for a task", "explanation": "Minimal permissions limit blast radius if an account or key is compromised." }
+    ],
+    "truefalse": [
+      { "question": "Comparing secret API keys with constant-time comparison helps prevent timing attacks.", "answer": "True", "explanation": "Functions like hmac.compare_digest avoid leaking matching prefix lengths via response timing." },
+      { "question": "Client-side form validation alone is sufficient to secure an API.", "answer": "False", "explanation": "Users can bypass browser checks directly; servers must always validate and authorize requests." }
+    ]
+  },
+  "data_science": {
+    "mcq": [
+      { "question": "Which SQL clause filters aggregated groups after GROUP BY?", "options": ["WHERE", "HAVING", "ORDER BY", "DISTINCT"], "answer": "HAVING", "explanation": "WHERE filters rows before aggregation; HAVING filters groups after aggregation." },
+      { "question": "Which Python library is primarily used for tabular DataFrame manipulation?", "options": ["Pandas", "Flask", "Pillow", "Requests"], "answer": "Pandas", "explanation": "Pandas provides fast DataFrame structures for cleaning, grouping, and transforming tabular data." },
+      { "question": "Which metric is best when evaluating an imbalanced fraud-detection classifier?", "options": ["Accuracy alone", "Precision / Recall / F1-score", "Training loss only", "Number of features"], "answer": "Precision / Recall / F1-score", "explanation": "Accuracy can look artificially high when the positive class is very rare." }
+    ],
+    "truefalse": [
+      { "question": "Standardizing features should be fitted on the training set before transforming validation/test data.", "answer": "True", "explanation": "Fitting scalers on test data causes data leakage and overly optimistic metrics." },
+      { "question": "Correlation between two variables always proves causation.", "answer": "False", "explanation": "Confounding factors or coincidence can produce strong correlation without causal effect." }
+    ]
+  },
+  "mobile": {
+    "mcq": [
+      { "question": "Which language is Google's recommended primary language for modern Android development?", "options": ["Kotlin", "PHP", "Ruby", "C#"], "answer": "Kotlin", "explanation": "Kotlin offers null safety, concise syntax, and first-class Jetpack support." },
+      { "question": "What cross-platform framework uses Dart to compile native ARM code?", "options": ["React Native", "Flutter", "Ionic", "jQuery Mobile"], "answer": "Flutter", "explanation": "Flutter builds cross-platform UIs from Dart with high-performance rendering." },
+      { "question": "Which component helps render long scrolling lists efficiently in React Native?", "options": ["ScrollView", "FlatList", "Text", "SafeAreaView"], "answer": "FlatList", "explanation": "FlatList virtualizes off-screen rows to conserve memory and maintain smooth scrolling." }
+    ],
+    "truefalse": [
+      { "question": "Storing sensitive auth tokens securely (e.g., Keychain/Keystore) is safer than plain AsyncStorage.", "answer": "True", "explanation": "Platform secure storage encrypts credentials at rest." }
+    ]
+  },
+  "qa": {
+    "mcq": [
+      { "question": "What type of test checks that existing features still work after a code change?", "options": ["Smoke test", "Regression test", "Load test", "Usability test"], "answer": "Regression test", "explanation": "Regression tests catch unintended breakage in previously working behavior." },
+      { "question": "Which tool is widely used for modern cross-browser end-to-end testing?", "options": ["Playwright", "Nodemon", "Prettier", "Mongoose"], "answer": "Playwright", "explanation": "Playwright automates Chromium, Firefox, and WebKit for reliable E2E tests." },
+      { "question": "What is the main benefit of testing edge cases like empty inputs and max lengths?", "options": ["Makes UI prettier", "Catches real-world failures before users do", "Removes need for code review", "Speeds up DNS"], "answer": "Catches real-world failures before users do", "explanation": "Boundary conditions account for a large share of production bugs." }
+    ],
+    "truefalse": [
+      { "question": "End-to-end tests are usually faster and cheaper to maintain than unit tests.", "answer": "False", "explanation": "Unit tests run in milliseconds and isolate bugs more cheaply than browser-level E2E tests." }
+    ]
+  },
+  "system_design": {
+    "mcq": [
+      { "question": "What component distributes incoming requests across multiple backend servers?", "options": ["Load Balancer", "Compiler", "Git Branch", "CSS Preprocessor"], "answer": "Load Balancer", "explanation": "Load balancers improve availability and horizontal scalability." },
+      { "question": "Which caching strategy checks the cache first and loads from the DB on a miss?", "options": ["Cache-aside (Lazy loading)", "Drop-table", "Full scan", "Round-robin"], "answer": "Cache-aside (Lazy loading)", "explanation": "Applications read from cache first, populate it on a miss, and invalidate/TTL on writes." },
+      { "question": "Why use a message queue between slow tasks and user-facing APIs?", "options": ["Decouple async work and keep API latency low", "Increase page bundle size", "Replace TLS", "Avoid writing schemas"], "answer": "Decouple async work and keep API latency low", "explanation": "Queues let workers process emails, PDFs, or ML jobs reliably in the background." }
+    ],
+    "truefalse": [
+      { "question": "Horizontal scaling adds more machines rather than just upgrading one server's CPU/RAM.", "answer": "True", "explanation": "Horizontal scaling distributes load across multiple instances behind a load balancer." }
+    ]
+  },
+  "ui_ux": {
+    "mcq": [
+      { "question": "What does WCAG primarily establish guidelines for?", "options": ["Database normalization", "Web accessibility", "Cloud billing", "API versioning"], "answer": "Web accessibility", "explanation": "WCAG defines standards for perceivable, operable, understandable, and robust accessible interfaces." },
+      { "question": "Why is strong color contrast between text and background essential?", "options": ["Reduces CSS file size", "Ensures readability for all users including low-vision readers", "Bypasses JavaScript", "Prevents SQL injection"], "answer": "Ensures readability for all users including low-vision readers", "explanation": "WCAG AA recommends at least 4.5:1 contrast for normal body text." },
+      { "question": "What is a wireframe best used for?", "options": ["Final production deployment", "Early low-fidelity layout & flow exploration", "Database indexing", "Server load testing"], "answer": "Early low-fidelity layout & flow exploration", "explanation": "Wireframes validate structure and user flows quickly before visual polish." }
+    ],
+    "truefalse": [
+      { "question": "Consistent visual hierarchy helps users scan and understand a page faster.", "answer": "True", "explanation": "Typography scale, spacing, and alignment guide attention naturally." }
+    ]
+  },
+  "product": {
+    "mcq": [
+      { "question": "What does MVP stand for in product development?", "options": ["Maximum Visual Polish", "Minimum Viable Product", "Multi-Vendor Platform", "Monthly Value Plan"], "answer": "Minimum Viable Product", "explanation": "An MVP ships the smallest useful version to learn from real users quickly." },
+      { "question": "Which metric measures the percentage of users returning after their first visit?", "options": ["Retention rate", "Font weight", "Bundle size", "Bounce latency"], "answer": "Retention rate", "explanation": "Retention reveals whether users find ongoing value in the product." },
+      { "question": "In Agile Scrum, what is the purpose of a Sprint Retrospective?", "options": ["Assign blame", "Reflect on process and agree on concrete improvements", "Skip QA testing", "Finalize annual budgets"], "answer": "Reflect on process and agree on concrete improvements", "explanation": "Retrospectives help teams continuously refine how they work together." }
+    ],
+    "truefalse": [
+      { "question": "A good KPI should be measurable and tied directly to a product or business outcome.", "answer": "True", "explanation": "Actionable metrics connect team effort to real user value." }
+    ]
+  },
+  "hr_behavioral": {
+    "mcq": [
+      { "question": "In the STAR interview method, what does 'R' stand for?", "options": ["Role", "Result", "Requirement", "Review"], "answer": "Result", "explanation": "STAR stands for Situation, Task, Action, and Result — focusing on measurable outcomes." },
+      { "question": "What is the strongest way to answer 'What is your biggest weakness?'", "options": ["Claim you have none", "Share a real skill gap and the concrete steps you take to improve it", "Blame teammates", "Avoid the question"], "answer": "Share a real skill gap and the concrete steps you take to improve it", "explanation": "Interviewers look for self-awareness and growth mindset." },
+      { "question": "When discussing a team conflict, interviewers primarily want to hear about:", "options": ["Who was wrong", "How you communicated constructively to resolve it", "How you ignored it", "Quitting the project"], "answer": "How you communicated constructively to resolve it", "explanation": "Focus on empathy, listening, alignment on goals, and positive outcome." }
+    ],
+    "truefalse": [
+      { "question": "Asking thoughtful questions at the end of an interview shows genuine interest in the role.", "answer": "True", "explanation": "Good questions demonstrate preparation and evaluate mutual fit." }
+    ]
+  },
+  "business_marketing": {
+    "mcq": [
+      { "question": "What does CAC stand for in business and growth?", "options": ["Customer Acquisition Cost", "Content Automation Channel", "Cash Allocation Check", "Conversion Audit Count"], "answer": "Customer Acquisition Cost", "explanation": "CAC measures the average cost spent to acquire one paying customer." },
+      { "question": "What does SEO primarily aim to improve?", "options": ["Paid ad budget", "Organic visibility in search engines", "Database memory", "Server uptime"], "answer": "Organic visibility in search engines", "explanation": "SEO optimizes content, structure, and speed so pages rank organically." },
+      { "question": "In sales, what is a lead qualification framework like BANT checking?", "options": ["Browser type", "Budget, Authority, Need, and Timeline", "Code coverage", "CSS grid"], "answer": "Budget, Authority, Need, and Timeline", "explanation": "BANT helps teams focus energy on genuinely ready prospects." }
+    ],
+    "truefalse": [
+      { "question": "A sustainable business generally wants Customer Lifetime Value (LTV) to exceed CAC.", "answer": "True", "explanation": "If LTV is higher than CAC, acquiring customers creates positive long-term value." }
+    ]
+  },
+  "finance_core": {
+    "mcq": [
+      { "question": "Which financial statement shows a company's assets, liabilities, and equity at a specific date?", "options": ["Income Statement", "Balance Sheet", "Cash Flow Statement", "Marketing Plan"], "answer": "Balance Sheet", "explanation": "The balance sheet provides a snapshot of Assets = Liabilities + Equity." },
+      { "question": "What does ROI stand for?", "options": ["Rate of Inflation", "Return on Investment", "Risk of Inventory", "Revenue on Invoice"], "answer": "Return on Investment", "explanation": "ROI measures net return relative to the cost invested." },
+      { "question": "In engineering and operations, what is a bottleneck?", "options": ["The fastest stage", "The step limiting overall throughput", "An unused backup", "A documentation header"], "answer": "The step limiting overall throughput", "explanation": "Improving the bottleneck yields the biggest gain in total system capacity." }
+    ],
+    "truefalse": [
+      { "question": "Profitable companies on paper can still run into cash flow shortages.", "answer": "True", "explanation": "Timing differences between receivables, inventory, and payables affect actual cash on hand." }
+    ]
+  }
+}

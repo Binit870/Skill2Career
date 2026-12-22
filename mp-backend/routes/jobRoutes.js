@@ -3,6 +3,7 @@ import express from 'express';
 import {
   createJob,
   getAllJobs,
+  getCompanies,
   getJobById,
   getRecruiterJobs,
   updateJob,
@@ -18,6 +19,7 @@ const router = express.Router();
 
 // Public routes
 router.get('/', getAllJobs);
+router.get('/companies', getCompanies);
 router.get('/recruiter/my-jobs', protect, authorize('recruiter'), getRecruiterJobs);
 // NOTE: must be registered before '/:id' — otherwise Express would treat
 // "saved" as the :id param and this route would never be reached.

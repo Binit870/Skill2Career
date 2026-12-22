@@ -1,5 +1,6 @@
 import multer from "multer";
 import path from "path";
+import AppError from "../utils/AppError.js";
 
 // ── Use memoryStorage so req.file.buffer is available for Cloudinary ─────
 // Do NOT use diskStorage when uploading to Cloudinary — buffer must exist
@@ -11,7 +12,7 @@ const documentFilter = (req, file, cb) => {
   const ext = path.extname(file.originalname).toLowerCase();
   allowed.includes(ext)
     ? cb(null, true)
-    : cb(new Error("Only PDF and Word documents are allowed"), false);
+    : cb(new AppError("Only PDF and Word documents are allowed", 400), false);
 };
 
 const imageFilter = (req, file, cb) => {
@@ -19,7 +20,7 @@ const imageFilter = (req, file, cb) => {
   const ext = path.extname(file.originalname).toLowerCase();
   allowed.includes(ext)
     ? cb(null, true)
-    : cb(new Error("Only image files (JPG, PNG, WEBP) are allowed"), false);
+    : cb(new AppError("Only image files (JPG, PNG, WEBP) are allowed", 400), false);
 };
 
 // ─────────────────────────────────────────────────────────────────────────

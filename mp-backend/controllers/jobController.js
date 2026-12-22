@@ -1,6 +1,7 @@
 // controllers/jobController.js
 import Job from "../models/Job.js";
 import User from "../models/User.js";
+import Application from "../models/Application.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import AppError from "../utils/AppError.js";
 
@@ -88,14 +89,98 @@ export const createJob = asyncHandler(async (req, res) => {
 });
 
 /* =========================
-   GET ALL JOBS
+   GET ALL JOBS (supports search, filters, sorting, pagination)
 ========================= */
 export const getAllJobs = asyncHandler(async (req, res) => {
-  const jobs = await Job.find({ status: "Active" })
-    .populate("recruiter", "name email companyName companyLogo")
-    .sort({ createdAt: -1 });
+  const { q, jobType, location, salaryMin, sort = "newest", page, limit } = req.query;
 
-  res.status(200).json({ success: true, count: jobs.length, data: jobs });
+  const filter = { status: "Active" };
+  if (jobType && jobType !== "All") {
+    filter.jobType = jobType;
+  }
+  if (location?.trim()) {
+    filter.location = { $regex: location.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" };
+  }
+  if (salaryMin !== undefined && salaryMin !== "" && Number(salaryMin) > 0) {
+    filter.$or = [
+      { salaryMax: { $gte: Number(salaryMin) } },
+      { salaryMin: { $gte: Number(salaryMin) } },
+    ];
+  }
+  if (q?.trim()) {
+    const safe = q.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const regex = new RegExp(safe, "i");
+    const textOr = [
+      { title: regex },
+      { company: regex },
+      { location: regex },
+      { skills: regex },
+      { description: regex },
+    ];
+    if (filter.$or) {
+      filter.$and = [{ $or: filter.$or }, { $or: textOr }];
+      delete filter.$or;
+    } else {
+      filter.$or = textOr;
+    }
+  }
+
+  let sortObj = { createdAt: -1 };
+  if (sort === "salary") sortObj = { salaryMax: -1, salaryMin: -1, createdAt: -1 };
+  if (sort === "popular") sortObj = { applications: -1, views: -1, createdAt: -1 };
+
+  // Keep backwards compatibility when callers don't pass pagination params
+  const shouldPaginate = page !== undefined || limit !== undefined;
+  const pageNum = Math.max(1, parseInt(page, 10) || 1);
+  const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 12));
+
+  const query = Job.find(filter)
+    .populate("recruiter", "name email companyName companyLogo")
+    .sort(sortObj);
+
+  if (shouldPaginate) {
+    const [total, jobs] = await Promise.all([
+      Job.countDocuments(filter),
+      query.skip((pageNum - 1) * limitNum).limit(limitNum).lean(),
+    ]);
+    return res.status(200).json({
+      success: true,
+      count: jobs.length,
+      total,
+      page: pageNum,
+      totalPages: Math.ceil(total / limitNum) || 1,
+      data: jobs,
+    });
+  }
+
+  const jobs = await query.limit(200).lean();
+  res.status(200).json({ success: true, count: jobs.length, total: jobs.length, page: 1, totalPages: 1, data: jobs });
+});
+
+/* =========================
+   GET COMPANIES DIRECTORY (public)
+========================= */
+export const getCompanies = asyncHandler(async (_req, res) => {
+  const companies = await Job.aggregate([
+    { $match: { status: "Active" } },
+    {
+      $group: {
+        _id: { $toLower: "$company" },
+        name: { $first: "$company" },
+        logo: { $first: "$companyLogo" },
+        website: { $first: "$companyWebsite" },
+        description: { $first: "$companyDescription" },
+        locations: { $addToSet: "$location" },
+        jobTypes: { $addToSet: "$jobType" },
+        openRoles: { $sum: 1 },
+        latestPostedAt: { $max: "$createdAt" },
+      },
+    },
+    { $sort: { openRoles: -1, latestPostedAt: -1 } },
+    { $limit: 100 },
+  ]);
+
+  res.status(200).json({ success: true, count: companies.length, data: companies });
 });
 
 /* =========================
@@ -168,7 +253,11 @@ export const deleteJob = asyncHandler(async (req, res) => {
     throw new AppError("Not authorized to delete this job", 403);
   }
 
-  await job.deleteOne();
+  await Promise.all([
+    Application.deleteMany({ job: job._id }),
+    User.updateMany({ savedJobs: job._id }, { $pull: { savedJobs: job._id } }),
+    job.deleteOne(),
+  ]);
 
   res.status(200).json({ success: true, message: "Job deleted successfully" });
 });

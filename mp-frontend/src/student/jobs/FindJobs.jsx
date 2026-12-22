@@ -3,6 +3,7 @@ import { Search, X, MapPin, Users, ArrowRight, Briefcase, Bookmark, SlidersHoriz
 import API from "../../utils/api";
 import JobDetails from "./JobDetails";
 import { AuthContext } from "../../context/AuthContext";
+import { computeSkillMatch } from "../../utils/skillMatch";
 
 const JOB_TYPES = ["All", "Full-Time", "Part-Time", "Internship", "Remote", "Contract"];
 const SORT_OPTIONS = [
@@ -30,15 +31,8 @@ const deadlineInfo = (deadline) => {
   return { label: `${days}d left`, cls: "bg-ink/5 text-ink/40 border-mist" };
 };
 
-// % of the job's required skills the student's profile already covers.
-// Case/whitespace-insensitive comparison since skills are free-typed on
-// both sides (profile skills vs. job posting skills).
-const computeMatch = (jobSkills, userSkills) => {
-  if (!jobSkills?.length) return null;
-  const mine = new Set((userSkills || []).map((s) => s.trim().toLowerCase()));
-  const hits = jobSkills.filter((s) => mine.has(s.trim().toLowerCase())).length;
-  return Math.round((hits / jobSkills.length) * 100);
-};
+const computeMatch = (jobSkills, userSkills) =>
+  computeSkillMatch(jobSkills, userSkills).percent;
 
 const matchStyle = (pct) => {
   if (pct === null) return null;
@@ -83,10 +77,9 @@ export default function FindJobs() {
   useEffect(() => {
     (async () => {
       try {
-        const token = sessionStorage.getItem("token");
         const [jobsRes, savedRes] = await Promise.all([
-          API.get("/api/jobs", { headers: { Authorization: `Bearer ${token}` } }),
-          API.get("/api/jobs/saved", { headers: { Authorization: `Bearer ${token}` } }).catch(() => null),
+          API.get("/api/jobs"),
+          API.get("/api/jobs/saved").catch(() => null),
         ]);
         const raw = jobsRes.data;
         const list = Array.isArray(raw)

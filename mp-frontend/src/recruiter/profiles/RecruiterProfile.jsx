@@ -156,7 +156,7 @@ const RecruiterProfile = () => {
     <div
       className="min-h-screen flex justify-center items-center p-4"
       style={{
-        background: "linear-gradient(135deg, #E9F2EE 0%, #ffffff 50%, #E9F2EE 100%)",
+        background: "linear-gradient(135deg, #EAF0F7 0%, #ffffff 50%, #EAF0F7 100%)",
       }}
     >
       {/* Decorative blobs */}
@@ -171,7 +171,7 @@ const RecruiterProfile = () => {
         <div style={{
           position: "absolute", bottom: "-5%", left: "-8%",
           width: 350, height: 350, borderRadius: "50%",
-          background: "radial-gradient(circle, rgba(5,150,105,0.06) 0%, transparent 70%)",
+          background: "radial-gradient(circle, rgba(30,58,95,0.06) 0%, transparent 70%)",
         }} />
       </div>
 
@@ -186,7 +186,7 @@ const RecruiterProfile = () => {
         }}
       >
         {/* ── Top accent bar ── */}
-        <div style={{ height: 4, background: "linear-gradient(90deg, #0E6B52, #3FA37F, #6FA98D)" }} />
+        <div style={{ height: 4, background: "linear-gradient(90deg, #1E3A5F, #345680, #4A6F9E)" }} />
 
         <div className="px-8 py-8">
 
@@ -196,8 +196,8 @@ const RecruiterProfile = () => {
               className="inline-flex items-center justify-center mb-4"
               style={{
                 width: 52, height: 52, borderRadius: 16,
-                background: "linear-gradient(135deg, #0E6B52, #159A72)",
-                boxShadow: "0 8px 20px rgba(5,150,105,0.25)",
+                background: "linear-gradient(135deg, #1E3A5F, #159A72)",
+                boxShadow: "0 8px 20px rgba(30,58,95,0.25)",
               }}
             >
               <RiBuildingLine size={24} color="#fff" />
@@ -225,8 +225,8 @@ const RecruiterProfile = () => {
                     style={{
                       width: "100%", height: 3, borderRadius: 4,
                       background: done || active
-                        ? "linear-gradient(90deg, #0E6B52, #159A72)"
-                        : "#E7E4DA",
+                        ? "linear-gradient(90deg, #1E3A5F, #159A72)"
+                        : "#E4E2DA",
                       transition: "background 0.3s ease",
                     }}
                   />
@@ -240,11 +240,11 @@ const RecruiterProfile = () => {
             <div
               style={{
                 width: 32, height: 32, borderRadius: 10,
-                background: "rgba(5,150,105,0.08)",
+                background: "rgba(30,58,95,0.08)",
                 display: "flex", alignItems: "center", justifyContent: "center",
               }}
             >
-              <StepIcon size={16} color="#0E6B52" />
+              <StepIcon size={16} color="#1E3A5F" />
             </div>
             <span className="text-sm font-semibold text-ink/70 tracking-wide">
               {currentStep.label}
@@ -280,24 +280,24 @@ const RecruiterProfile = () => {
                   <label
                     style={{
                       width: "100%", padding: "36px 24px",
-                      border: "2px dashed #CFE7DD",
+                      border: "2px dashed #D5E0EE",
                       borderRadius: 16,
-                      background: "rgba(5,150,105,0.02)",
+                      background: "rgba(30,58,95,0.02)",
                       cursor: "pointer",
                       display: "flex", flexDirection: "column",
                       alignItems: "center", gap: 10,
                       transition: "border-color 0.2s",
                     }}
                     onMouseEnter={(e) => e.currentTarget.style.borderColor = "#159A72"}
-                    onMouseLeave={(e) => e.currentTarget.style.borderColor = "#CFE7DD"}
+                    onMouseLeave={(e) => e.currentTarget.style.borderColor = "#D5E0EE"}
                   >
                     <input type="file" accept="image/*" onChange={onFileChange} className="hidden" />
                     <div style={{
                       width: 48, height: 48, borderRadius: 14,
-                      background: "rgba(5,150,105,0.08)",
+                      background: "rgba(30,58,95,0.08)",
                       display: "flex", alignItems: "center", justifyContent: "center",
                     }}>
-                      <RiImageAddLine size={22} color="#0E6B52" />
+                      <RiImageAddLine size={22} color="#1E3A5F" />
                     </div>
                     <div className="text-center">
                       <p className="text-sm font-semibold text-ink/70">Upload Company Logo</p>
@@ -338,22 +338,22 @@ const RecruiterProfile = () => {
                     style={{
                       width: "100%", paddingLeft: 40, paddingRight: 16,
                       paddingTop: 12, paddingBottom: 12,
-                      background: "#F7F5EF",
-                      border: "1.5px solid #E7E4DA",
+                      background: "#FAF8F3",
+                      border: "1.5px solid #E4E2DA",
                       borderRadius: 12,
-                      fontSize: 14, color: "#0D1512",
+                      fontSize: 14, color: "#0F243D",
                       resize: "none", outline: "none",
                       transition: "border-color 0.2s, box-shadow 0.2s",
                     }}
                     onFocus={(e) => {
-                      e.target.style.borderColor = "#0E6B52";
-                      e.target.style.boxShadow   = "0 0 0 3px rgba(5,150,105,0.08)";
+                      e.target.style.borderColor = "#1E3A5F";
+                      e.target.style.boxShadow   = "0 0 0 3px rgba(30,58,95,0.08)";
                       e.target.style.background  = "#fff";
                     }}
                     onBlur={(e) => {
-                      e.target.style.borderColor = "#E7E4DA";
+                      e.target.style.borderColor = "#E4E2DA";
                       e.target.style.boxShadow   = "none";
-                      e.target.style.background  = "#F7F5EF";
+                      e.target.style.background  = "#FAF8F3";
                     }}
                   />
                 </div>
@@ -376,7 +376,7 @@ const RecruiterProfile = () => {
                   display: "flex", alignItems: "center", justifyContent: "center",
                   transition: "background 0.2s",
                 }}
-                onMouseEnter={(e) => e.currentTarget.style.background = "#E7E4DA"}
+                onMouseEnter={(e) => e.currentTarget.style.background = "#E4E2DA"}
                 onMouseLeave={(e) => e.currentTarget.style.background = "#F1EFE7"}
               >
                 <RiArrowLeftLine size={18} color="#2B322D" />
@@ -389,7 +389,7 @@ const RecruiterProfile = () => {
               onClick={() => navigate("/recruiter-dashboard")}
               style={{
                 padding: "8px 18px", borderRadius: 10,
-                border: "1.5px solid #E7E4DA",
+                border: "1.5px solid #E4E2DA",
                 background: "transparent",
                 fontSize: 13, fontWeight: 500,
                 color: "#6b6f68", cursor: "pointer",
@@ -400,7 +400,7 @@ const RecruiterProfile = () => {
                 e.currentTarget.style.color = "#2B322D";
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.borderColor = "#E7E4DA";
+                e.currentTarget.style.borderColor = "#E4E2DA";
                 e.currentTarget.style.color = "#6b6f68";
               }}
             >
@@ -414,18 +414,18 @@ const RecruiterProfile = () => {
                 onClick={next}
                 style={{
                   width: 40, height: 40, borderRadius: 12,
-                  background: "linear-gradient(135deg, #0E6B52, #159A72)",
+                  background: "linear-gradient(135deg, #1E3A5F, #159A72)",
                   border: "none", cursor: "pointer",
                   display: "flex", alignItems: "center", justifyContent: "center",
-                  boxShadow: "0 4px 12px rgba(5,150,105,0.3)",
+                  boxShadow: "0 4px 12px rgba(30,58,95,0.3)",
                   transition: "box-shadow 0.2s, transform 0.1s",
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.boxShadow = "0 6px 18px rgba(5,150,105,0.4)";
+                  e.currentTarget.style.boxShadow = "0 6px 18px rgba(30,58,95,0.4)";
                   e.currentTarget.style.transform = "translateY(-1px)";
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.boxShadow = "0 4px 12px rgba(5,150,105,0.3)";
+                  e.currentTarget.style.boxShadow = "0 4px 12px rgba(30,58,95,0.3)";
                   e.currentTarget.style.transform = "translateY(0)";
                 }}
               >
@@ -438,11 +438,11 @@ const RecruiterProfile = () => {
                 disabled={loading}
                 style={{
                   padding: "10px 24px", borderRadius: 12,
-                  background: loading ? "#9a9e96" : "linear-gradient(135deg, #0E6B52, #159A72)",
+                  background: loading ? "#9a9e96" : "linear-gradient(135deg, #1E3A5F, #159A72)",
                   border: "none", cursor: loading ? "not-allowed" : "pointer",
                   color: "#fff", fontWeight: 600, fontSize: 14,
                   display: "flex", alignItems: "center", gap: 8,
-                  boxShadow: loading ? "none" : "0 4px 14px rgba(5,150,105,0.35)",
+                  boxShadow: loading ? "none" : "0 4px 14px rgba(30,58,95,0.35)",
                   transition: "all 0.2s",
                 }}
               >
@@ -475,14 +475,14 @@ const RecruiterProfile = () => {
               style={{
                 fontFamily: "'Inter Tight', sans-serif",
                 fontSize: 18, fontWeight: 600,
-                textAlign: "center", marginBottom: 16, color: "#0D1512",
+                textAlign: "center", marginBottom: 16, color: "#0F243D",
               }}
             >
               Crop your logo
             </h3>
             <div style={{
               position: "relative", width: "100%", height: 256,
-              background: "#0D1512", borderRadius: 14, overflow: "hidden",
+              background: "#0F243D", borderRadius: 14, overflow: "hidden",
             }}>
               <Cropper
                 image={imageSrc}
@@ -513,10 +513,10 @@ const RecruiterProfile = () => {
                 onClick={handleSaveCrop}
                 style={{
                   flex: 1, padding: "10px 0", borderRadius: 10,
-                  background: "linear-gradient(135deg, #0E6B52, #159A72)",
+                  background: "linear-gradient(135deg, #1E3A5F, #159A72)",
                   border: "none", fontSize: 14, fontWeight: 600,
                   color: "#fff", cursor: "pointer",
-                  boxShadow: "0 4px 12px rgba(5,150,105,0.3)",
+                  boxShadow: "0 4px 12px rgba(30,58,95,0.3)",
                 }}
               >
                 Save Photo
@@ -548,23 +548,23 @@ const StepInput = ({ name, value, onChange, placeholder, icon: Icon }) => (
       style={{
         width: "100%", paddingLeft: 40, paddingRight: 16,
         paddingTop: 14, paddingBottom: 14,
-        background: "#F7F5EF",
-        border: "1.5px solid #E7E4DA",
+        background: "#FAF8F3",
+        border: "1.5px solid #E4E2DA",
         borderRadius: 12,
-        fontSize: 15, color: "#0D1512",
+        fontSize: 15, color: "#0F243D",
         outline: "none",
         transition: "border-color 0.2s, box-shadow 0.2s, background 0.2s",
         boxSizing: "border-box",
       }}
       onFocus={(e) => {
-        e.target.style.borderColor = "#0E6B52";
-        e.target.style.boxShadow   = "0 0 0 3px rgba(5,150,105,0.08)";
+        e.target.style.borderColor = "#1E3A5F";
+        e.target.style.boxShadow   = "0 0 0 3px rgba(30,58,95,0.08)";
         e.target.style.background  = "#fff";
       }}
       onBlur={(e) => {
-        e.target.style.borderColor = "#E7E4DA";
+        e.target.style.borderColor = "#E4E2DA";
         e.target.style.boxShadow   = "none";
-        e.target.style.background  = "#F7F5EF";
+        e.target.style.background  = "#FAF8F3";
       }}
     />
   </div>

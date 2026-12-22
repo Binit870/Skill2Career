@@ -8,14 +8,15 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import Seo from "../components/Seo";
+import API from "../utils/api";
 
 // ── COMPANY INFO ──────────────────────────────────────────────────────────────
 const companyInfo = {
   name: "Skill2Career",
   email: {
-    support: "support@Skill2Career.com",
-    sales: "sales@Skill2Career.com",
-    partnerships: "partners@Skill2Career.com",
+    support: "support@skill2career.com",
+    sales: "sales@skill2career.com",
+    partnerships: "partners@skill2career.com",
   },
   phone: {
     primary: "+91 98765 43210",
@@ -32,28 +33,28 @@ const contactChannels = [
   {
     icon: Headphones,
     title: "Customer Support",
-    email: "support@Skill2Career.com",
+    email: "support@skill2career.com",
     phone: "+91 98765 43210",
     desc: "For account issues, platform troubleshooting, and general assistance.",
   },
   {
     icon: Briefcase,
     title: "Sales & Enterprise",
-    email: "sales@Skill2Career.com",
+    email: "sales@skill2career.com",
     phone: "+91 98765 43211",
     desc: "Explore bulk hiring solutions, custom pricing, and enterprise plans.",
   },
   {
     icon: Users,
     title: "Partnerships",
-    email: "partners@Skill2Career.com",
+    email: "partners@skill2career.com",
     phone: "",
-    desc: "Interested in collaborations, affiliate programs, or integration opportunities?",
+    desc: "Interested in collaborations, campus drives, or integration opportunities?",
   },
   {
     icon: Globe,
     title: "Press & Media",
-    email: "press@Skill2Career.com",
+    email: "press@skill2career.com",
     phone: "",
     desc: "For media inquiries, interviews, and official press resources.",
   },
@@ -73,12 +74,16 @@ export default function Contact() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
+    try {
+      await API.post("/api/contact", form);
       setSubmitted(true);
       toast.success("Message sent! We'll respond within 24 hours.");
       setForm({ name: "", email: "", subject: "", message: "", channel: "support" });
-    }, 1200);
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Could not send message. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const getStatus = () => {

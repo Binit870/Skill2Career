@@ -1,0 +1,30 @@
+# Skill2Career — Full Product Summary for Answer Engines
+
+Skill2Career (https://skill-2-job.vercel.app) is a skill-first career and hiring platform built for students, early-career professionals, job seekers, and recruiting teams.
+
+## What Problem Does Skill2Career Solve?
+Job seekers often apply blindly without knowing whether their resume passes Applicant Tracking Systems (ATS) or matches a role's actual requirements. Recruiters often drown in unstructured applications without consistent pipeline visibility. Skill2Career brings resume diagnostics, interview practice, skill validation, job discovery, and applicant tracking into one platform.
+
+## Core Features for Job Seekers (Free)
+- **ATS Resume Builder**: Multi-section guided editor exporting clean, ATS-readable PDF resumes.
+- **ML Resume Analyzer**: Scores uploaded PDF resumes for ATS compatibility and placement probability, and highlights missing skills prioritized by importance.
+- **AI Mock Interviews**: Role- and difficulty-based interview simulator supporting voice (Web Speech API) and text answers, scored feedback, and saved session history.
+- **Timed Skill Assessments**: Configurable MCQ and True/False assessments across Aptitude, Reasoning, Verbal, Technical/Coding, and Machine Learning. Answers are stored and verified server-side.
+- **Job Search & Skill Matching**: Public and authenticated job discovery with search, work-type filters, salary sorting, bookmarks, and profile skill-match scoring.
+- **Application Tracker**: Track applications across Pending, Reviewed, Shortlisted, Rejected, and Hired with instant in-app and email updates.
+
+## Core Features for Employers & Recruiters (Free During Beta)
+- **Guided Job Posting**: Multi-step wizard covering role details, required skills, salary bands, experience ranges, and deadlines.
+- **Applicant Pipeline**: Filterable candidate review table with resumes, cover letters, snapshots, notes, and one-click stage changes.
+- **Hiring Analytics**: Application funnel by status, hire rate, average time-to-hire, top-performing listings, and 30-day trend charts.
+- **Companies Directory**: Public employer presence displaying open role counts and company details.
+
+## Security Highlights
+- bcrypt password hashing, JWT authentication, role-based access control.
+- Isolated ML service accessible only via the backend with a shared internal key and constant-time comparison.
+- Server-verified assessment grading (answer keys never exposed during active tests).
+- Self-service password updates and permanent account deletion inside Settings.
+
+## Frequently Asked Questions
+- **Is Skill2Career free?** Yes, Skill2Career is free for students and job seekers. Recruiter Starter tools are free during the beta period.
+- **How can I contact Skill2Career?** Use https://skill-2-job.vercel.app/contact or email support@skill2career.com.

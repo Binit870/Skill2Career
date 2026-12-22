@@ -17,6 +17,12 @@ export const analyzeResume = asyncHandler(async (req, res) => {
     filename: req.file.originalname,
     contentType: req.file.mimetype,
   });
+  if (req.body?.targetRole?.trim()) {
+    formData.append("target_role", req.body.targetRole.trim());
+  }
+  if (req.body?.jobDescription?.trim()) {
+    formData.append("job_description", req.body.jobDescription.trim());
+  }
 
   let response;
   try {
@@ -32,7 +38,15 @@ export const analyzeResume = asyncHandler(async (req, res) => {
       timeout: 30000,
     });
   } catch (err) {
-    console.error("ML service /analyze failed:", err.message);
+    const mlStatus = err.response?.status;
+    const mlDetail = err.response?.data?.detail;
+    console.error("ML service /analyze failed:", mlStatus || "", mlDetail || err.message);
+
+    // Preserve real 4xx validation errors (e.g. scanned/image-only PDF) instead
+    // of disguising them as a 502 service outage.
+    if (mlStatus && mlStatus >= 400 && mlStatus < 500 && mlDetail) {
+      throw new AppError(mlDetail, mlStatus);
+    }
     throw new AppError("Resume analysis service is currently unavailable. Please try again shortly.", 502);
   }
 
@@ -42,16 +56,27 @@ export const analyzeResume = asyncHandler(async (req, res) => {
     userId: req.user.id,
     atsScore: result.ats_score || 0,
     placementProbability: result.placement_probability || 0,
+    analysisBasis: result.analysis_basis || "",
+    basisType: result.basis_type || "auto_role",
+    scoreFormula: result.score_formula || "",
+    detectedRole: result.detected_role || "",
+    roleConfidence: result.role_confidence || 0,
+    roleMatches: result.role_matches || [],
+    matchedSkills: result.matched_skills || [],
     missingSkills: result.missing_skills || [],
+    missingSkillsDetail: result.missing_skills_detail || [],
+    scoreBreakdown: result.score_breakdown || {},
+    sectionChecks: result.section_checks || [],
+    qualityMetrics: result.quality_metrics || {},
+    extractedProfile: result.extracted_profile || {},
+    strengths: result.strengths || [],
+    suggestions: result.suggestions || [],
   });
 
   res.json({
     success: true,
     data: saved,
-    analysis: {
-      ...result,
-      missing_skills_detail: result.missing_skills_detail || [],
-    },
+    analysis: result,
   });
 });
 

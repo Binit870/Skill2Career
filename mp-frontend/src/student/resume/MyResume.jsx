@@ -1,43 +1,65 @@
-import { useState } from "react";
+import { useState, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import {
-  UploadCloud, FileText, PlusCircle, FileCheck2,
-  Sparkles, ShieldCheck, ArrowRight,
+  UploadCloud,
+  FileText,
+  PlusCircle,
+  FileCheck2,
+  Sparkles,
+  ShieldCheck,
+  ArrowRight,
+  AlertCircle,
+  Target,
 } from "lucide-react";
 import API from "../../utils/api";
+import { AuthContext } from "../../context/AuthContext";
+import { applyAnalysisToProfile } from "../../utils/applyAnalysisToProfile";
+
+const MAX_SIZE_BYTES = 5 * 1024 * 1024;
+
+const ROLE_OPTIONS = [
+  { value: "", label: "Auto-detect best role from resume" },
+  { value: "Frontend Developer", label: "Frontend Developer" },
+  { value: "Backend Developer", label: "Backend Developer" },
+  { value: "Full Stack Developer", label: "Full Stack Developer" },
+  { value: "ML / Data Scientist", label: "ML / Data Scientist" },
+  { value: "DevOps / Cloud Engineer", label: "DevOps / Cloud Engineer" },
+  { value: "Mobile Developer", label: "Mobile Developer" },
+  { value: "QA / Automation Engineer", label: "QA / Automation Engineer" },
+];
 
 const BUILD_FEATURES = [
-  "Professional templates ready to use",
+  "Clean, ATS-friendly layout",
   "Guided section-by-section editor",
-  "Export as PDF in one click",
-  "ATS-friendly formatting",
+  "Instant preview & PDF download",
+  "Saved to your account automatically",
 ];
 
 const ANALYZE_FEATURES = [
-  "ATS compatibility score",
-  "Skill gap analysis",
-  "Actionable improvement tips",
-  "Keyword optimization",
+  "Score against a role or pasted job description",
+  "Blended ML ATS & placement score",
+  "Auto-fill your profile from the resume",
+  "Section audit, verbs & missing-skill plan",
 ];
 
-function FeatureCard({ icon: Icon, iconAccent, title, desc, features, dotAccent, cta }) {
+function FeatureCard({ icon: Icon, iconAccent, title, desc, features, cta }) {
   return (
-    <div className="bg-white border border-mist rounded-3xl shadow-card hover:shadow-card-hover transition-shadow duration-300 p-6 sm:p-8 flex flex-col">
-      <div className="flex items-start gap-4 mb-6">
-        <div className={`w-12 h-12 shrink-0 rounded-xl flex items-center justify-center ${iconAccent}`}>
+    <div className="bg-white border border-mist rounded-lg shadow-card hover:shadow-card-hover transition-shadow p-6 flex flex-col">
+      <div className="flex items-start gap-3.5 mb-5">
+        <div className={`w-11 h-11 shrink-0 rounded-md flex items-center justify-center ${iconAccent}`}>
           <Icon className="w-5 h-5" />
         </div>
         <div>
           <p className="font-display text-base font-bold text-ink mb-0.5">{title}</p>
-          <p className="text-xs text-ink/45 leading-relaxed">{desc}</p>
+          <p className="text-xs text-muted leading-relaxed">{desc}</p>
         </div>
       </div>
 
-      <ul className="flex flex-col gap-2.5 mb-7 flex-1">
+      <ul className="flex flex-col gap-2 mb-6 flex-1">
         {features.map((f) => (
-          <li key={f} className="flex items-center gap-2.5 text-xs text-ink/60">
-            <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotAccent}`} />
+          <li key={f} className="flex items-center gap-2.5 text-xs text-ink/75">
+            <span className="w-1.5 h-1.5 rounded-full bg-navy shrink-0" />
             {f}
           </li>
         ))}
@@ -49,24 +71,79 @@ function FeatureCard({ icon: Icon, iconAccent, title, desc, features, dotAccent,
 }
 
 const MyResume = () => {
+  const { refreshUser } = useContext(AuthContext);
   const [file, setFile] = useState(null);
+  const [targetRole, setTargetRole] = useState("");
+  const [jobDescription, setJobDescription] = useState("");
+  const [autoFillProfile, setAutoFillProfile] = useState(true);
   const [loading, setLoading] = useState(false);
   const [drag, setDrag] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
   const navigate = useNavigate();
 
+  const pickFile = (selected) => {
+    setErrorMsg("");
+    if (!selected) return;
+    const isPdf = selected.type === "application/pdf" || selected.name.toLowerCase().endsWith(".pdf");
+    if (!isPdf) {
+      const msg = "Only text-based PDF files are supported for resume analysis.";
+      setErrorMsg(msg);
+      toast.error(msg);
+      return;
+    }
+    if (selected.size > MAX_SIZE_BYTES) {
+      const msg = "File is larger than 5 MB. Please upload a smaller PDF.";
+      setErrorMsg(msg);
+      toast.error(msg);
+      return;
+    }
+    setFile(selected);
+  };
+
   const handleUpload = async () => {
-    if (!file) return toast.error("Please select a PDF file first");
+    if (!file) {
+      const msg = "Please select a PDF file first.";
+      setErrorMsg(msg);
+      return toast.error(msg);
+    }
+    setErrorMsg("");
     const fd = new FormData();
     fd.append("resume", file);
+    if (targetRole) fd.append("targetRole", targetRole);
+    if (jobDescription.trim()) fd.append("jobDescription", jobDescription.trim());
+
     try {
       setLoading(true);
       const r = await API.post("/api/resume/analyze", fd, {
         headers: { "Content-Type": "multipart/form-data" },
       });
-      toast.success("Resume analyzed successfully!");
+
+      if (autoFillProfile) {
+        try {
+          const resumeFd = new FormData();
+          resumeFd.append("resume", file);
+          await API.put("/api/profile/student", resumeFd, {
+            headers: { "Content-Type": "multipart/form-data" },
+          });
+          await applyAnalysisToProfile(r.data);
+          await refreshUser?.();
+          toast.success("Resume analyzed & profile updated!");
+        } catch (profileErr) {
+          console.error("Auto-fill warning:", profileErr);
+          toast.success("Resume analyzed! Review extracted details on the report.");
+        }
+      } else {
+        toast.success("Resume analyzed successfully!");
+      }
+
       navigate("/student/analyze", { state: r.data });
-    } catch {
-      toast.error("Upload failed. Please try again.");
+    } catch (err) {
+      const msg =
+        err.response?.data?.message ||
+        err.response?.data?.detail ||
+        "Could not analyze this resume. Please upload a text-based PDF and try again.";
+      setErrorMsg(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
@@ -75,138 +152,179 @@ const MyResume = () => {
   const handleDrop = (e) => {
     e.preventDefault();
     setDrag(false);
-    const f = e.dataTransfer.files[0];
-    if (f?.type === "application/pdf") setFile(f);
-    else toast.error("Only PDF files are supported");
+    pickFile(e.dataTransfer.files[0]);
   };
 
   return (
-    <div className="min-h-screen bg-paper py-8 px-4 sm:py-12 sm:px-6">
-      <div className="max-w-4xl mx-auto">
+    <div className="max-w-4xl mx-auto space-y-6">
+      <div>
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-widest uppercase text-navy mb-2">
+          <ShieldCheck className="w-3.5 h-3.5" /> Career Tools
+        </span>
+        <h1 className="font-display text-2xl sm:text-3xl font-bold text-ink">
+          Resume Center
+        </h1>
+        <p className="text-sm text-muted mt-1 max-w-lg leading-relaxed">
+          Build an ATS-friendly resume or upload a text-based PDF to score it against a target role or exact job description.
+        </p>
+      </div>
 
-        {/* Header */}
-        <div className="mb-10">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-widest uppercase text-pine mb-3">
-            <ShieldCheck className="w-3.5 h-3.5" /> Career Tools
-          </span>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-ink leading-tight">
-            Resume <span className="text-pine">Center</span>
-          </h1>
-          <p className="text-sm text-ink/50 mt-2 max-w-md leading-relaxed">
-            Build a professional resume from scratch or upload yours for instant ML-powered feedback.
-          </p>
-        </div>
-
-        {/* Two cards side-by-side */}
-        <div className="grid sm:grid-cols-2 gap-5">
-          <FeatureCard
-            icon={PlusCircle}
-            iconAccent="bg-pine/10 text-pine"
-            title="Resume Builder"
-            desc="Create a polished resume using our guided editor"
-            features={BUILD_FEATURES}
-            dotAccent="bg-pine/50"
-            cta={
-              <button
-                onClick={() => navigate("/student/resume-builder")}
-                className="w-full py-3.5 rounded-xl bg-ink hover:bg-ink/85 text-white text-sm font-bold flex items-center justify-center gap-2 transition-colors"
-              >
-                <PlusCircle className="w-4 h-4" /> Build My Resume
-                <ArrowRight className="w-4 h-4 ml-auto" />
-              </button>
-            }
-          />
-
-          <FeatureCard
-            icon={Sparkles}
-            iconAccent="bg-gold/10 text-gold"
-            title="Resume Analyzer"
-            desc="Get instant feedback on your existing resume"
-            features={ANALYZE_FEATURES}
-            dotAccent="bg-gold"
-            cta={
-              <button
-                onClick={() => document.getElementById("mr-drop-input")?.click()}
-                className="w-full py-3.5 rounded-xl bg-pine hover:bg-moss text-white text-sm font-bold flex items-center justify-center gap-2 transition-colors"
-              >
-                <UploadCloud className="w-4 h-4" /> Upload & Analyze
-              </button>
-            }
-          />
-        </div>
-
-        {/* Upload Zone */}
-        <div className="bg-white border border-mist rounded-3xl shadow-card hover:shadow-card-hover transition-shadow duration-300 p-6 sm:p-8 mt-5">
-          <div className="flex items-center gap-4 mb-7 pb-6 border-b border-mist flex-wrap">
-            <div className="w-12 h-12 shrink-0 rounded-xl flex items-center justify-center bg-gold/10 text-gold">
-              <FileCheck2 className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="font-display text-base font-bold text-ink">Upload Your Resume</p>
-              <p className="text-xs text-ink/45">PDF format · Max 5 MB</p>
-            </div>
-            <span className="ml-auto inline-flex items-center gap-1.5 text-[10px] font-bold tracking-widest uppercase text-gold bg-gold/10 border border-gold/25 px-3 py-1 rounded-full">
-              <Sparkles className="w-3 h-3" /> AI Powered
-            </span>
-          </div>
-
-          <label>
-            <input
-              id="mr-drop-input"
-              type="file"
-              accept=".pdf"
-              hidden
-              onChange={(e) => setFile(e.target.files[0])}
-            />
-            <div
-              onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
-              onDragLeave={() => setDrag(false)}
-              onDrop={handleDrop}
-              className={`block border-[1.5px] border-dashed rounded-2xl px-6 py-10 text-center cursor-pointer transition-colors mb-5
-                ${file
-                  ? "border-pine border-solid bg-pine/8"
-                  : drag
-                    ? "border-pine bg-pine/8"
-                    : "border-ink/20 bg-paper/60 hover:border-pine hover:bg-pine/8"
-                }`}
+      <div className="grid sm:grid-cols-2 gap-5">
+        <FeatureCard
+          icon={PlusCircle}
+          iconAccent="bg-tint text-navy"
+          title="Resume Builder"
+          desc="Create a structured resume using our guided editor"
+          features={BUILD_FEATURES}
+          cta={
+            <button
+              onClick={() => navigate("/student/resume-builder")}
+              className="w-full py-2.5 rounded-md bg-midnight hover:bg-navy text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
             >
-              <div className={`w-13 h-13 mx-auto mb-3.5 rounded-xl bg-white shadow-card flex items-center justify-center ${file ? "text-pine" : "text-ink/35"}`}>
-                <UploadCloud className="w-6 h-6" />
-              </div>
-              {file ? (
-                <>
-                  <div className="inline-flex items-center gap-1.5 bg-ink text-white px-3.5 py-1.5 rounded-full text-xs font-semibold mb-1.5 max-w-full truncate">
-                    <FileText className="w-3.5 h-3.5 shrink-0" /> {file.name}
-                  </div>
-                  <p className="text-xs text-ink/40">Click to replace · drag a new file anytime</p>
-                </>
-              ) : (
-                <>
-                  <p className="text-sm font-semibold text-ink mb-1">Drag your PDF here</p>
-                  <p className="text-xs text-ink/40">or click to browse your files</p>
-                </>
-              )}
-            </div>
+              <PlusCircle className="w-4 h-4" /> Build My Resume
+            </button>
+          }
+        />
+
+        <FeatureCard
+          icon={Sparkles}
+          iconAccent="bg-cream text-cream-ink"
+          title="ML Resume Analyzer"
+          desc="Get clear benchmarked feedback and auto-fill your profile"
+          features={ANALYZE_FEATURES}
+          cta={
+            <button
+              onClick={() => document.getElementById("mr-drop-input")?.click()}
+              className="w-full py-2.5 rounded-md bg-navy hover:bg-midnight text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
+            >
+              <UploadCloud className="w-4 h-4" /> Choose PDF to Analyze
+            </button>
+          }
+        />
+      </div>
+
+      {/* Upload + Benchmark Basis Zone */}
+      <div className="bg-white border border-mist rounded-lg shadow-card p-6 sm:p-7 space-y-5">
+        <div className="flex items-center gap-3.5 pb-4 border-b border-mist flex-wrap">
+          <div className="w-10 h-10 shrink-0 rounded-md flex items-center justify-center bg-tint text-navy">
+            <FileCheck2 className="w-5 h-5" />
+          </div>
+          <div>
+            <p className="font-display text-base font-bold text-ink">Upload &amp; Choose Analysis Basis</p>
+            <p className="text-xs text-muted">Text-based PDF only · Max 5 MB</p>
+          </div>
+          <span className="ml-auto inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wider uppercase text-navy bg-tint px-2.5 py-1 rounded">
+            <Sparkles className="w-3 h-3" /> ML Powered
+          </span>
+        </div>
+
+        {/* Target Role & Optional JD */}
+        <div className="grid grid-cols-1 gap-4 bg-paper/70 border border-mist rounded-md p-4">
+          <label className="block space-y-1">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
+              <Target className="w-3.5 h-3.5 text-navy" /> What role should we score against?
+            </span>
+            <select
+              value={targetRole}
+              onChange={(e) => setTargetRole(e.target.value)}
+              className="w-full px-3 py-2 rounded-md border border-mist bg-white text-sm text-ink focus:outline-none focus:border-navy"
+            >
+              {ROLE_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>{opt.label}</option>
+              ))}
+            </select>
           </label>
 
-          <button
-            onClick={handleUpload}
-            disabled={loading || !file}
-            className="w-full py-3.5 rounded-xl bg-pine hover:bg-moss disabled:bg-pine/40 disabled:cursor-not-allowed text-white text-sm font-bold flex items-center justify-center gap-2 transition-colors"
+          <label className="block space-y-1">
+            <span className="text-xs font-semibold text-ink">
+              Paste a Job Description <span className="text-muted font-normal">(optional — gives exact JD keyword &amp; semantic match)</span>
+            </span>
+            <textarea
+              rows={4}
+              value={jobDescription}
+              onChange={(e) => setJobDescription(e.target.value)}
+              placeholder="Paste the job posting requirements, skills, and responsibilities here…"
+              className="w-full px-3 py-2 rounded-md border border-mist bg-white text-sm text-ink placeholder:text-muted/70 focus:outline-none focus:border-navy resize-y"
+            />
+          </label>
+
+          <label className="flex items-start gap-2.5 text-xs text-ink cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={autoFillProfile}
+              onChange={(e) => setAutoFillProfile(e.target.checked)}
+              className="mt-0.5 accent-navy"
+            />
+            <span>
+              <strong>Auto-fill my student profile</strong> with the name, phone, college, branch, graduation year, CGPA, and skills extracted from this resume (and attach it as my profile PDF).
+            </span>
+          </label>
+        </div>
+
+        {errorMsg && (
+          <div role="alert" className="flex items-start gap-2.5 p-3.5 rounded-md bg-red-50 border border-red-200 text-sm text-red-800">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-600" />
+            <span>{errorMsg}</span>
+          </div>
+        )}
+
+        <label className="block">
+          <input
+            id="mr-drop-input"
+            type="file"
+            accept=".pdf,application/pdf"
+            hidden
+            onChange={(e) => pickFile(e.target.files[0])}
+          />
+          <div
+            onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
+            onDragLeave={() => setDrag(false)}
+            onDrop={handleDrop}
+            className={`border-[1.5px] border-dashed rounded-lg px-6 py-9 text-center cursor-pointer transition-colors ${
+              file
+                ? "border-navy border-solid bg-tint/40"
+                : drag
+                  ? "border-navy bg-tint/50"
+                  : "border-mist bg-paper/60 hover:border-navy/50"
+            }`}
           >
-            {loading ? (
+            <div className={`w-11 h-11 mx-auto mb-3 rounded-md bg-white border border-mist flex items-center justify-center ${file ? "text-navy" : "text-muted"}`}>
+              <UploadCloud className="w-5 h-5" />
+            </div>
+            {file ? (
               <>
-                <span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
-                Analyzing your resume…
+                <div className="inline-flex items-center gap-1.5 bg-midnight text-white px-3 py-1 rounded text-xs font-semibold mb-1.5 max-w-full truncate">
+                  <FileText className="w-3.5 h-3.5 shrink-0" /> {file.name}
+                </div>
+                <p className="text-xs text-muted">
+                  {(file.size / 1024).toFixed(0)} KB · Click to replace
+                </p>
               </>
             ) : (
               <>
-                <Sparkles className="w-4 h-4" /> Get ML Feedback
-                <ArrowRight className="w-4 h-4 ml-auto" />
+                <p className="text-sm font-semibold text-ink mb-1">Drag your PDF resume here</p>
+                <p className="text-xs text-muted">or click to browse your files</p>
               </>
             )}
-          </button>
-        </div>
+          </div>
+        </label>
+
+        <button
+          onClick={handleUpload}
+          disabled={loading || !file}
+          className="w-full py-3 rounded-md bg-navy hover:bg-midnight disabled:bg-navy/40 disabled:cursor-not-allowed text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
+        >
+          {loading ? (
+            <>
+              <span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+              Analyzing resume{autoFillProfile ? " & updating profile" : ""}…
+            </>
+          ) : (
+            <>
+              <Sparkles className="w-4 h-4" /> Analyze Resume <ArrowRight className="w-4 h-4" />
+            </>
+          )}
+        </button>
       </div>
     </div>
   );

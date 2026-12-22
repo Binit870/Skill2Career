@@ -51,23 +51,23 @@ const InputField = ({ icon: Icon, label, name, placeholder, value, onChange }) =
         style={{
           width: "100%", paddingLeft: 38, paddingRight: 14,
           paddingTop: 11, paddingBottom: 11,
-          background: "#F7F5EF",
-          border: "1.5px solid #E7E4DA",
+          background: "#FAF8F3",
+          border: "1.5px solid #E4E2DA",
           borderRadius: 10, fontSize: 13.5,
-          color: "#0D1512", outline: "none",
+          color: "#0F243D", outline: "none",
           transition: "border-color 0.2s, box-shadow 0.2s, background 0.2s",
           boxSizing: "border-box",
         }}
         onFocus={(e) => {
-          e.target.style.borderColor = "#0E6B52";
-          e.target.style.boxShadow = "0 0 0 3px rgba(5,150,105,0.09)";
+          e.target.style.borderColor = "#1E3A5F";
+          e.target.style.boxShadow = "0 0 0 3px rgba(30,58,95,0.09)";
           e.target.style.background = "#fff";
-          e.target.previousSibling.style.color = "#0E6B52";
+          e.target.previousSibling.style.color = "#1E3A5F";
         }}
         onBlur={(e) => {
-          e.target.style.borderColor = "#E7E4DA";
+          e.target.style.borderColor = "#E4E2DA";
           e.target.style.boxShadow = "none";
-          e.target.style.background = "#F7F5EF";
+          e.target.style.background = "#FAF8F3";
           e.target.previousSibling.style.color = "#9a9e96";
         }}
       />
@@ -80,14 +80,14 @@ const InputField = ({ icon: Icon, label, name, placeholder, value, onChange }) =
 ───────────────────────────────────────── */
 const SectionLabel = ({ label }) => (
   <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "4px 0" }}>
-    <div style={{ flex: 1, height: 1, background: "#E9F2EE", borderTop: "1px solid #CFE7DD" }} />
+    <div style={{ flex: 1, height: 1, background: "#EAF0F7", borderTop: "1px solid #D5E0EE" }} />
     <span style={{
       fontSize: 10.5, fontWeight: 700, color: "#6b6f68",
       textTransform: "uppercase", letterSpacing: "0.1em",
     }}>
       {label}
     </span>
-    <div style={{ flex: 1, height: 1, background: "#E9F2EE", borderTop: "1px solid #CFE7DD" }} />
+    <div style={{ flex: 1, height: 1, background: "#EAF0F7", borderTop: "1px solid #D5E0EE" }} />
   </div>
 );
 
@@ -204,7 +204,7 @@ const RecruiterEditProfile = () => {
     <div
       style={{
         minHeight: "100vh",
-        background: "linear-gradient(150deg, #E9F2EE 0%, #ffffff 45%, #E9F2EE 100%)",
+        background: "linear-gradient(150deg, #EAF0F7 0%, #ffffff 45%, #EAF0F7 100%)",
         display: "flex", justifyContent: "center", alignItems: "flex-start",
         padding: "40px 16px",
       }}
@@ -219,7 +219,7 @@ const RecruiterEditProfile = () => {
         <div style={{
           position: "absolute", bottom: "-6%", left: "-6%",
           width: 380, height: 380, borderRadius: "50%",
-          background: "radial-gradient(circle, rgba(5,150,105,0.05) 0%, transparent 65%)",
+          background: "radial-gradient(circle, rgba(30,58,95,0.05) 0%, transparent 65%)",
         }} />
       </div>
 
@@ -234,13 +234,13 @@ const RecruiterEditProfile = () => {
         }}
       >
         {/* ── Top accent stripe ── */}
-        <div style={{ height: 4, background: "linear-gradient(90deg, #0E6B52, #3FA37F, #BBDACE)" }} />
+        <div style={{ height: 4, background: "linear-gradient(90deg, #1E3A5F, #345680, #C4D3E5)" }} />
 
         {/* ── Hero Banner ── */}
         <div
           style={{
             height: 148,
-            background: "linear-gradient(135deg, #143D30 0%, #175443 55%, #0E6B52 100%)",
+            background: "linear-gradient(135deg, #162C49 0%, #175443 55%, #1E3A5F 100%)",
             position: "relative", overflow: "hidden",
             display: "flex", alignItems: "center", padding: "0 32px", gap: 20,
           }}
@@ -255,13 +255,13 @@ const RecruiterEditProfile = () => {
           <div style={{
             position: "absolute", right: 40, top: -30,
             width: 160, height: 160, borderRadius: "50%", opacity: 0.15,
-            background: "radial-gradient(circle, #6FA98D, transparent 70%)",
+            background: "radial-gradient(circle, #4A6F9E, transparent 70%)",
           }} />
           {/* Glow orb 2 */}
           <div style={{
             position: "absolute", left: -20, bottom: -20,
             width: 120, height: 120, borderRadius: "50%", opacity: 0.1,
-            background: "radial-gradient(circle, #3FA37F, transparent 70%)",
+            background: "radial-gradient(circle, #345680, transparent 70%)",
           }} />
 
           {/* Logo area */}
@@ -291,11 +291,11 @@ const RecruiterEditProfile = () => {
                 border: "2px solid #fff",
                 display: "flex", alignItems: "center", justifyContent: "center",
                 cursor: "pointer",
-                boxShadow: "0 2px 8px rgba(5,150,105,0.4)",
+                boxShadow: "0 2px 8px rgba(30,58,95,0.4)",
                 transition: "background 0.2s",
                 zIndex: 3,
               }}
-              onMouseEnter={(e) => e.currentTarget.style.background = "#0E6B52"}
+              onMouseEnter={(e) => e.currentTarget.style.background = "#1E3A5F"}
               onMouseLeave={(e) => e.currentTarget.style.background = "#159A72"}
             >
               <RiCameraLine size={13} color="#fff" />
@@ -315,7 +315,7 @@ const RecruiterEditProfile = () => {
             >
               {form.companyName || "Your Company"}
             </h2>
-            <p style={{ color: "#6FA98D", fontSize: 13, margin: "4px 0 0", opacity: 0.85 }}>
+            <p style={{ color: "#4A6F9E", fontSize: 13, margin: "4px 0 0", opacity: 0.85 }}>
               {form.industry || "Industry"}
               {form.companyLocation && ` · ${form.companyLocation}`}
             </p>
@@ -393,22 +393,22 @@ const RecruiterEditProfile = () => {
                   style={{
                     width: "100%", paddingLeft: 38, paddingRight: 14,
                     paddingTop: 11, paddingBottom: 11,
-                    background: "#F7F5EF",
-                    border: "1.5px solid #E7E4DA",
+                    background: "#FAF8F3",
+                    border: "1.5px solid #E4E2DA",
                     borderRadius: 10, fontSize: 13.5,
-                    color: "#0D1512", outline: "none", resize: "none",
+                    color: "#0F243D", outline: "none", resize: "none",
                     transition: "border-color 0.2s, box-shadow 0.2s, background 0.2s",
                     boxSizing: "border-box",
                   }}
                   onFocus={(e) => {
-                    e.target.style.borderColor = "#0E6B52";
-                    e.target.style.boxShadow = "0 0 0 3px rgba(5,150,105,0.09)";
+                    e.target.style.borderColor = "#1E3A5F";
+                    e.target.style.boxShadow = "0 0 0 3px rgba(30,58,95,0.09)";
                     e.target.style.background = "#fff";
                   }}
                   onBlur={(e) => {
-                    e.target.style.borderColor = "#E7E4DA";
+                    e.target.style.borderColor = "#E4E2DA";
                     e.target.style.boxShadow = "none";
-                    e.target.style.background = "#F7F5EF";
+                    e.target.style.background = "#FAF8F3";
                   }}
                 />
               </div>
@@ -424,23 +424,23 @@ const RecruiterEditProfile = () => {
                 borderRadius: 12,
                 background: loading
                   ? "#D6D3C7"
-                  : "linear-gradient(135deg, #143D30, #0E6B52)",
+                  : "linear-gradient(135deg, #162C49, #1E3A5F)",
                 border: "none",
                 color: "#fff", fontSize: 14, fontWeight: 600,
                 cursor: loading ? "not-allowed" : "pointer",
                 display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
-                boxShadow: loading ? "none" : "0 6px 18px rgba(5,150,105,0.3)",
+                boxShadow: loading ? "none" : "0 6px 18px rgba(30,58,95,0.3)",
                 transition: "all 0.2s",
                 letterSpacing: "0.01em",
               }}
               onMouseEnter={(e) => {
                 if (!loading) {
-                  e.currentTarget.style.boxShadow = "0 8px 24px rgba(5,150,105,0.4)";
+                  e.currentTarget.style.boxShadow = "0 8px 24px rgba(30,58,95,0.4)";
                   e.currentTarget.style.transform = "translateY(-1px)";
                 }
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.boxShadow = "0 6px 18px rgba(5,150,105,0.3)";
+                e.currentTarget.style.boxShadow = "0 6px 18px rgba(30,58,95,0.3)";
                 e.currentTarget.style.transform = "translateY(0)";
               }}
             >
@@ -481,13 +481,13 @@ const RecruiterEditProfile = () => {
             <h3 style={{
               fontFamily: "'Inter Tight', sans-serif",
               fontSize: 18, fontWeight: 600,
-              textAlign: "center", marginBottom: 16, color: "#0D1512",
+              textAlign: "center", marginBottom: 16, color: "#0F243D",
             }}>
               Crop Company Logo
             </h3>
             <div style={{
               position: "relative", width: "100%", height: 256,
-              background: "#0D1512", borderRadius: 14, overflow: "hidden",
+              background: "#0F243D", borderRadius: 14, overflow: "hidden",
             }}>
               <Cropper
                 image={imageSrc}
@@ -518,10 +518,10 @@ const RecruiterEditProfile = () => {
                 onClick={handleSaveCrop}
                 style={{
                   flex: 1, padding: "11px 0", borderRadius: 10,
-                  background: "linear-gradient(135deg, #0E6B52, #159A72)",
+                  background: "linear-gradient(135deg, #1E3A5F, #159A72)",
                   border: "none", fontSize: 13.5, fontWeight: 600,
                   color: "#fff", cursor: "pointer",
-                  boxShadow: "0 4px 14px rgba(5,150,105,0.3)",
+                  boxShadow: "0 4px 14px rgba(30,58,95,0.3)",
                 }}
               >
                 Save Photo

@@ -5,161 +5,196 @@ import {
 } from "react-icons/ri";
 
 export const RESUME_SHEET_STYLES = `
-  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap');
-
-  :root {
-    --bg:        #F7F5EF;
-    --surface:   #ffffff;
-    --border:    #E7E4DA;
-    --primary:   #0D1512;
-    --primary-h: #143D30;
-    --accent:    #0E6B52;
-    --accent-lt: #E9F2EE;
-    --accent-md: #BBDACE;
-    --text-3:    #7a9984;
-    --danger-lt: #fef2f2;
+  .rv-sheet * , .rv-sheet *::before, .rv-sheet *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
   }
 
-  .rv-sheet * , .rv-sheet *::before, .rv-sheet *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
   .rv-sheet {
-    background: #fff;
-    padding: 2.8rem 2.8rem 3.2rem;
+    background: #ffffff;
+    padding: 2.5rem 2.6rem 2.8rem;
     border: none;
     border-radius: 0;
     box-shadow: none;
-    font-family: 'Sora', sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+    color: #111827;
+    line-height: 1.45;
+  }
+
+  /* ── Header (no horizontal line above Summary) ── */
+  .rv-header {
+    text-align: center;
+    margin-bottom: 1.65rem;
   }
 
   .rv-name {
-    font-size: 2rem;
-    font-weight: 900;
+    font-size: 1.85rem;
+    font-weight: 800;
     text-transform: uppercase;
-    color: #000;
-    letter-spacing: .025em;
-    line-height: 1;
-    margin-bottom: .55rem;
+    color: #0f243d;
+    letter-spacing: 0.04em;
+    line-height: 1.15;
+    margin-bottom: 0.55rem;
   }
+
   .rv-contacts {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: .35rem 1rem;
-    margin-bottom: .6rem;
-  }
-  .rv-contact-item {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 12px;
-    color: #000;
-    line-height: 1;
-  }
-  .rv-contact-icon {
-    color: #000;
-    font-size: .85rem;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
+    text-align: center;
+    margin-bottom: 0.5rem;
     line-height: 1;
   }
 
   .rv-links {
-    display: flex;
-    justify-content: center;
-    gap: 1.2rem;
-    flex-wrap: wrap;
+    text-align: center;
+    line-height: 1;
   }
+
+  .rv-contact-item,
+  .rv-link,
+  .rv-ext-link {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    color: #1f2937;
+    text-decoration: none;
+    white-space: nowrap;
+    line-height: 1;
+    height: 16px;
+  }
+
+  .rv-contact-item {
+    font-size: 11.5px;
+    margin: 0 0.6rem 0.25rem;
+  }
+
   .rv-link {
     font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: .05em;
-    color: #000;
-    text-decoration: none;
-    display: flex;
+    letter-spacing: 0.04em;
+    color: #1e3a5f;
+    margin: 0 0.65rem;
+  }
+  .rv-link:hover,
+  .rv-ext-link:hover {
+    text-decoration: underline;
+  }
+
+  .rv-ext-link {
+    font-size: 11px;
+    font-weight: 600;
+    color: #1e3a5f;
+    flex-shrink: 0;
+  }
+
+  .rv-icon-wrap {
+    display: inline-flex;
     align-items: center;
-    gap: 3px;
+    justify-content: center;
+    width: 12px;
+    height: 12px;
+    margin-right: 4px;
+    flex-shrink: 0;
+    line-height: 1;
   }
-  .rv-link:hover { text-decoration: underline; }
-
-  .rv-divider {
-    border: none;
-    border-top: 1.5px solid #000;
-    margin: 1rem 0 1.3rem;
+  .rv-icon-wrap svg {
+    display: block;
+    width: 12px;
+    height: 12px;
   }
 
-  .rv-sec { margin-bottom: 1.3rem; }
+  .rv-label-text {
+    display: inline-block;
+    line-height: 1;
+  }
+
+  /* ── Sections — divider line rendered as its own block so html2canvas never clips text ── */
+  .rv-sec {
+    margin-bottom: 1.35rem;
+    page-break-inside: avoid;
+  }
+  .rv-sec:last-child {
+    margin-bottom: 0;
+  }
+
   .rv-sec-title {
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: .07em;
-    color: #000;
-    border-bottom: 1.5px solid #000;
-    padding-bottom: 3px;
-    margin-bottom: .7rem;
+    letter-spacing: 0.08em;
+    color: #0f243d;
+    line-height: 1.3;
+    margin: 0;
+    padding: 0;
   }
-  .rv-item { margin-bottom: .8rem; }
-  .rv-item:last-child { margin-bottom: 0; }
+
+  .rv-sec-line {
+    width: 100%;
+    height: 1px;
+    background-color: #1e3a5f;
+    margin-top: 6px;
+    margin-bottom: 10px;
+  }
+
+  .rv-item {
+    margin-bottom: 0.9rem;
+  }
+  .rv-item:last-child {
+    margin-bottom: 0;
+  }
+  .rv-item .rv-row + .rv-row {
+    margin-top: 3px;
+  }
 
   .rv-row {
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
-    gap: .5rem;
+    align-items: center;
+    gap: 0.6rem;
     flex-wrap: wrap;
+    line-height: 1.4;
   }
-  .rv-row-l  { font-size: 13px; font-weight: 700; color: #000; }
-  .rv-row-r  { font-size: 11px; font-weight: 700; color: #000; flex-shrink: 0; white-space: nowrap; }
-  .rv-row-sub   { font-size: 12px; font-style: italic; color: #000; font-weight: 500; }
-  .rv-row-sub-r { font-size: 11.5px; font-weight: 600; color: #000; flex-shrink: 0; }
+
+  .rv-row-l     { font-size: 12.5px; font-weight: 700; color: #111827; }
+  .rv-row-r     { font-size: 11px; font-weight: 600; color: #374151; flex-shrink: 0; white-space: nowrap; }
+  .rv-row-sub   { font-size: 11.5px; font-style: italic; color: #374151; font-weight: 500; }
+  .rv-row-sub-r { font-size: 11.5px; font-weight: 600; color: #1f2937; flex-shrink: 0; }
 
   .rv-para {
-    font-size: 12.5px;
-    line-height: 1.65;
-    color: #000;
-    margin-top: .28rem;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #1f2937;
+    margin-top: 0.3rem;
     white-space: pre-line;
   }
 
   .rv-skill-row {
-    font-size: 12.5px;
+    font-size: 12px;
     display: flex;
-    gap: .35rem;
-    margin-bottom: 3px;
-    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 4px;
+    line-height: 1.5;
   }
   .rv-skill-key {
     font-weight: 700;
-    color: #000;
-    min-width: 130px;
+    color: #111827;
+    min-width: 125px;
     flex-shrink: 0;
     text-transform: capitalize;
   }
-  .rv-skill-val { color: #000; }
-
-  .rv-ext-link {
-    color: #000;
-    font-size: 11px;
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    text-decoration: none;
+  .rv-skill-val {
+    color: #1f2937;
   }
-  .rv-ext-link:hover { text-decoration: underline; }
 
   @media (max-width: 768px) {
-    .rv-sheet { padding: 1.8rem 1.5rem 2.2rem; }
-    .rv-name  { font-size: 1.65rem; }
+    .rv-sheet { padding: 1.8rem 1.4rem 2.2rem; }
+    .rv-name  { font-size: 1.6rem; }
   }
   @media (max-width: 540px) {
-    .rv-sheet { padding: 1.3rem 1rem 1.8rem; }
+    .rv-sheet { padding: 1.25rem 1rem 1.75rem; }
     .rv-name  { font-size: 1.35rem; }
-    .rv-contacts { gap: .3rem .75rem; }
-    .rv-contact-item { font-size: 11px; }
-    .rv-links { gap: .85rem; }
-    .rv-row   { flex-direction: column; gap: 1px; }
+    .rv-contact-item { font-size: 11px; margin: 0 0.35rem; }
+    .rv-row { flex-direction: column; align-items: flex-start; gap: 2px; }
     .rv-skill-row { flex-direction: column; gap: 1px; }
     .rv-skill-key { min-width: unset; }
   }
@@ -167,23 +202,23 @@ export const RESUME_SHEET_STYLES = `
 
 export const safeUrl = (u) => (!u ? "#" : u.startsWith("http") ? u : `https://${u}`);
 
+const IconText = ({ icon: Icon, children }) => (
+  <>
+    <span className="rv-icon-wrap" aria-hidden="true">
+      <Icon size={12} />
+    </span>
+    <span className="rv-label-text">{children}</span>
+  </>
+);
+
 const RvSection = ({ title, children }) => (
   <div className="rv-sec">
     <h2 className="rv-sec-title">{title}</h2>
+    <div className="rv-sec-line" aria-hidden="true" />
     {children}
   </div>
 );
 
-/**
- * The actual visual resume — accepts data in either the ResumeBuilder's
- * short-key shape (fn, e, ph, ed, ex...) or the saved Resume model's shape
- * (fullName, email, phone, education, experience...), same fallback chain
- * ResumeView always used.
- *
- * forwardRef so a parent (ResumeView for visible preview, or ResumeBuilder
- * for a hidden off-screen render) can pass this DOM node straight to
- * html2pdf().from(ref.current).
- */
 const ResumeSheet = forwardRef(({ resume }, ref) => {
   if (!resume) return null;
 
@@ -207,23 +242,48 @@ const ResumeSheet = forwardRef(({ resume }, ref) => {
     <div ref={ref} className="rv-sheet">
       <style>{RESUME_SHEET_STYLES}</style>
 
-      <div style={{ textAlign: "center", marginBottom: 0 }}>
+      {/* Clean Header — section divider lines start at Professional Summary */}
+      <div className="rv-header">
         <h1 className="rv-name">{name}</h1>
-        <div className="rv-contacts">
-          {email   && <span className="rv-contact-item"><span className="rv-contact-icon"><RiMailLine   /></span>{email}</span>}
-          {phone   && <span className="rv-contact-item"><span className="rv-contact-icon"><RiPhoneLine  /></span>{phone}</span>}
-          {address && <span className="rv-contact-item"><span className="rv-contact-icon"><RiMapPinLine /></span>{address}</span>}
-        </div>
+        {(email || phone || address) && (
+          <div className="rv-contacts">
+            {email && (
+              <span className="rv-contact-item">
+                <IconText icon={RiMailLine}>{email}</IconText>
+              </span>
+            )}
+            {phone && (
+              <span className="rv-contact-item">
+                <IconText icon={RiPhoneLine}>{phone}</IconText>
+              </span>
+            )}
+            {address && (
+              <span className="rv-contact-item">
+                <IconText icon={RiMapPinLine}>{address}</IconText>
+              </span>
+            )}
+          </div>
+        )}
         {(linkedin || github || portfolio) && (
           <div className="rv-links">
-            {linkedin  && <a href={safeUrl(linkedin)}  className="rv-link" target="_blank" rel="noreferrer"><RiLinkedinBoxLine />LinkedIn</a>}
-            {github    && <a href={safeUrl(github)}    className="rv-link" target="_blank" rel="noreferrer"><RiGithubLine />GitHub</a>}
-            {portfolio && <a href={safeUrl(portfolio)} className="rv-link" target="_blank" rel="noreferrer"><RiGlobalLine />Portfolio</a>}
+            {linkedin && (
+              <a href={safeUrl(linkedin)} className="rv-link" target="_blank" rel="noreferrer">
+                <IconText icon={RiLinkedinBoxLine}>LinkedIn</IconText>
+              </a>
+            )}
+            {github && (
+              <a href={safeUrl(github)} className="rv-link" target="_blank" rel="noreferrer">
+                <IconText icon={RiGithubLine}>GitHub</IconText>
+              </a>
+            )}
+            {portfolio && (
+              <a href={safeUrl(portfolio)} className="rv-link" target="_blank" rel="noreferrer">
+                <IconText icon={RiGlobalLine}>Portfolio</IconText>
+              </a>
+            )}
           </div>
         )}
       </div>
-
-      <hr className="rv-divider" />
 
       {summary && (
         <RvSection title="Professional Summary">
@@ -255,7 +315,7 @@ const ResumeSheet = forwardRef(({ resume }, ref) => {
           {experience.filter(e => e.company || e.role).map((exp, i) => (
             <div key={i} className="rv-item">
               <div className="rv-row">
-                <span className="rv-row-l" style={{ textTransform: "uppercase", fontSize: "12.5px" }}>{exp.role}</span>
+                <span className="rv-row-l" style={{ textTransform: "uppercase", fontSize: "12px" }}>{exp.role}</span>
                 <span className="rv-row-r">{exp.startDate} — {exp.endDate || "Present"}</span>
               </div>
               <div className="rv-row">
@@ -264,7 +324,7 @@ const ResumeSheet = forwardRef(({ resume }, ref) => {
                 </span>
                 {exp.projectUrl && (
                   <a href={safeUrl(exp.projectUrl)} className="rv-ext-link" target="_blank" rel="noreferrer">
-                    <RiExternalLinkLine /> Link
+                    <IconText icon={RiExternalLinkLine}>Link</IconText>
                   </a>
                 )}
               </div>
@@ -293,7 +353,7 @@ const ResumeSheet = forwardRef(({ resume }, ref) => {
                 <span className="rv-row-l">{p.name}</span>
                 {p.link && (
                   <a href={safeUrl(p.link)} className="rv-ext-link" target="_blank" rel="noreferrer">
-                    <RiExternalLinkLine /> View
+                    <IconText icon={RiExternalLinkLine}>View</IconText>
                   </a>
                 )}
               </div>
@@ -315,7 +375,7 @@ const ResumeSheet = forwardRef(({ resume }, ref) => {
                 {c.platform && <span className="rv-row-sub">{c.platform}</span>}
                 {c.certificateLink && (
                   <a href={safeUrl(c.certificateLink)} className="rv-ext-link" target="_blank" rel="noreferrer">
-                    <RiExternalLinkLine /> Certificate
+                    <IconText icon={RiExternalLinkLine}>Certificate</IconText>
                   </a>
                 )}
               </div>
@@ -326,11 +386,11 @@ const ResumeSheet = forwardRef(({ resume }, ref) => {
 
       {ach.filter(a => (typeof a === "string" ? a.trim() : Object.values(a).some(Boolean))).length > 0 && (
         <RvSection title="Achievements">
-          <ul style={{ paddingLeft: "1rem", display: "flex", flexDirection: "column", gap: "4px" }}>
+          <ul style={{ paddingLeft: "1.1rem", margin: 0 }}>
             {ach
               .filter(a => (typeof a === "string" ? a.trim() : Object.values(a).some(Boolean)))
               .map((a, i) => (
-                <li key={i} style={{ fontSize: "12.5px", color: "#000", lineHeight: 1.55 }}>
+                <li key={i} style={{ fontSize: "12px", color: "#1f2937", lineHeight: 1.55, marginBottom: "4px" }}>
                   {typeof a === "string" ? a : a.academic || Object.values(a).find(Boolean)}
                 </li>
               ))}
@@ -340,7 +400,7 @@ const ResumeSheet = forwardRef(({ resume }, ref) => {
 
       {langs.filter(l => l.trim()).length > 0 && (
         <RvSection title="Languages">
-          <p style={{ fontSize: "12.5px", color: "#000" }}>
+          <p style={{ fontSize: "12px", color: "#1f2937", lineHeight: 1.5 }}>
             {langs.filter(l => l.trim()).join(" · ")}
           </p>
         </RvSection>

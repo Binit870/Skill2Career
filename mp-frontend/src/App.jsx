@@ -3,10 +3,7 @@ import { Toaster } from "react-hot-toast";
 import { lazy, Suspense } from "react";
 import { AuthProvider } from "./context/AuthContext";
 
-// Public pages — LandingPage is the most common entry point (and what
-// crawlers/first-time visitors see), so it stays in the main bundle.
-// Everything else is lazy-loaded per route to keep the initial JS payload
-// small, which improves first paint / Core Web Vitals (a real SEO factor).
+// Public entry stays in main bundle for fastest LCP
 import LandingPage from "./public/LandingPage";
 import ScrollToTop from "./public/ScrollToTop";
 const About = lazy(() => import("./public/About"));
@@ -16,13 +13,22 @@ const Features = lazy(() => import("./public/Features"));
 const HowItWorks = lazy(() => import("./public/HowItWorks"));
 const PrivacyPolicy = lazy(() => import("./public/PrivacyPolicy"));
 const TermsOfService = lazy(() => import("./public/TermsOfService"));
+const PublicJobs = lazy(() => import("./public/PublicJobs"));
+const PublicJobDetail = lazy(() => import("./public/PublicJobDetail"));
+const Companies = lazy(() => import("./public/Companies"));
+const Employers = lazy(() => import("./public/Employers"));
+const Pricing = lazy(() => import("./public/Pricing"));
+const Resources = lazy(() => import("./public/Resources"));
+const ResourceDetail = lazy(() => import("./public/ResourceDetail"));
+const Security = lazy(() => import("./public/Security"));
+const Cookies = lazy(() => import("./public/Cookies"));
 
 // Layouts
 import PublicLayout from "./layouts/PublicLayout";
 import StudentLayout from "./layouts/StudentLayout";
 import RecruiterLayout from "./layouts/RecruiterLayout";
 
-//Routes
+// Routes
 import ProtectedRoute from "./routes/ProtectedRoute";
 import NotFound from "./routes/NotFound";
 
@@ -58,10 +64,12 @@ const EditJob = lazy(() => import("./recruiter/jobs/edit-job/EditJob"));
 const RecruiterProfile = lazy(() => import("./recruiter/profiles/RecruiterProfile"));
 const RecruiterEditProfile = lazy(() => import("./recruiter/profiles/RecruiterEditProfile"));
 
-// Shown briefly while a lazy-loaded route's JS chunk downloads
+// Shared Settings
+const AccountSettings = lazy(() => import("./components/AccountSettings"));
+
 const RouteFallback = () => (
-  <div className="min-h-screen flex items-center justify-center bg-paper">
-    <div className="w-8 h-8 border-2 border-pine border-t-transparent rounded-full animate-spin" />
+  <div className="min-h-[60vh] flex items-center justify-center bg-paper">
+    <div className="w-7 h-7 border-2 border-navy border-t-transparent rounded-full animate-spin" />
   </div>
 );
 
@@ -70,7 +78,6 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <ScrollToTop />
-        {/* Toast notifications */}
         <Toaster position="top-right" reverseOrder={false} />
 
         <Suspense fallback={<RouteFallback />}>
@@ -78,6 +85,15 @@ export default function App() {
             {/* ========== PUBLIC ROUTES ========== */}
             <Route element={<PublicLayout />}>
               <Route path="/" element={<LandingPage />} />
+              <Route path="/jobs" element={<PublicJobs />} />
+              <Route path="/jobs/:id" element={<PublicJobDetail />} />
+              <Route path="/companies" element={<Companies />} />
+              <Route path="/employers" element={<Employers />} />
+              <Route path="/pricing" element={<Pricing />} />
+              <Route path="/resources" element={<Resources />} />
+              <Route path="/resources/:slug" element={<ResourceDetail />} />
+              <Route path="/security" element={<Security />} />
+              <Route path="/cookies" element={<Cookies />} />
               <Route path="/about" element={<About />} />
               <Route path="/features" element={<Features />} />
               <Route path="/how-it-works" element={<HowItWorks />} />
@@ -93,22 +109,15 @@ export default function App() {
             </Route>
 
             {/* ========== STUDENT ROUTES ========== */}
-            {/* Student Profile - separate route */}
             <Route
-              path="/student/profile"
+              path="/student/onboarding"
               element={
                 <ProtectedRoute role="student">
-                  <StudentProfile />
+                  <OnboardingProfile />
                 </ProtectedRoute>
               }
             />
-            <Route path="/student/onboarding" element={
-              <ProtectedRoute role="student">
-                <OnboardingProfile />
-              </ProtectedRoute>
-            } />
 
-            {/* Student Layout - all other student routes */}
             <Route
               element={
                 <ProtectedRoute role="student">
@@ -117,10 +126,10 @@ export default function App() {
               }
             >
               <Route path="/student-dashboard" element={<StudentDashboard />} />
+              <Route path="/student/profile" element={<StudentProfile />} />
               <Route path="/student/jobs" element={<FindJobs />} />
               <Route path="/student/saved-jobs" element={<SavedJobs />} />
               <Route path="/student/edit-profile" element={<StudentEditProfile />} />
-
               <Route path="/student/jobs/:id" element={<JobDetails />} />
               <Route path="/student/resume" element={<MyResume />} />
               <Route path="/student/resume-builder" element={<ResumeBuilder />} />
@@ -129,20 +138,10 @@ export default function App() {
               <Route path="/student/mock-assessment" element={<MockAssessment />} />
               <Route path="/student/resume-view" element={<ResumeView />} />
               <Route path="/student/my-applications" element={<MyApplications />} />
+              <Route path="/student/settings" element={<AccountSettings />} />
             </Route>
 
             {/* ========== RECRUITER ROUTES ========== */}
-            {/* Recruiter Profile - separate route */}
-            <Route
-              path="/recruiter/profile"
-              element={
-                <ProtectedRoute role="recruiter">
-                  <RecruiterProfile />
-                </ProtectedRoute>
-              }
-            />
-
-            {/* Recruiter Layout - all other recruiter routes */}
             <Route
               element={
                 <ProtectedRoute role="recruiter">
@@ -151,16 +150,17 @@ export default function App() {
               }
             >
               <Route path="/recruiter-dashboard" element={<RecruiterDashboard />} />
+              <Route path="/recruiter/profile" element={<RecruiterProfile />} />
               <Route path="/recruiter/post-job" element={<PostJob />} />
               <Route path="/recruiter/my-jobs" element={<MyJobs />} />
               <Route path="/recruiter/edit-job/:id" element={<EditJob />} />
               <Route path="/recruiter/edit-profile" element={<RecruiterEditProfile />} />
-
               <Route path="/recruiter/candidates-applications" element={<RecruiterApplications />} />
               <Route path="/recruiter/analytics" element={<RecruiterAnalytics />} />
+              <Route path="/recruiter/settings" element={<AccountSettings />} />
             </Route>
 
-            {/* 404 Page - catch all */}
+            {/* 404 */}
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>

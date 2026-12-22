@@ -1,86 +1,95 @@
 import { Link } from "react-router-dom";
-import { Phone, Mail } from "lucide-react";
-import logo from "../assets/logo.png";
-
-const footerLinks = [
-  {
-    heading: "Platform",
-    links: [
-      { label: "About", to: "/about" },
-      { label: "Features", to: "/features" },
-      { label: "How it works", to: "/how-it-works" },
-      { label: "FAQ", to: "/faq" },
-    ],
-  },
-  {
-    heading: "Job seekers",
-    links: [
-      { label: "Find jobs", to: "/student/jobs" },
-      { label: "Build resume", to: "/student/resume" },
-      { label: "Mock interview", to: "/student/mock-interview" },
-    ],
-  },
-  {
-    heading: "Recruiters",
-    links: [
-      { label: "Post a job", to: "/recruiter/post-job" },
-      { label: "Candidates", to: "/recruiter/candidates-applications" },
-      { label: "Dashboard", to: "/recruiter-dashboard" },
-    ],
-  },
-];
-
-// These destinations require an account — send signed-out visitors to sign up instead
-const authRequiredLinks = new Set([
-  "Find jobs", "Build resume", "Mock interview",
-  "Post a job", "Candidates", "Dashboard",
-]);
+import { Mail } from "lucide-react";
+import { useContext } from "react";
+import { AuthContext } from "../context/AuthContext";
 
 export default function Footer() {
+  const { user } = useContext(AuthContext);
+
+  const footerColumns = [
+    {
+      heading: "Job Seekers",
+      links: [
+        { label: "Browse Jobs", to: "/jobs" },
+        { label: "Companies", to: "/companies" },
+        { label: "Resume Builder", to: user?.role === "student" ? "/student/resume" : "/signup?role=student" },
+        { label: "Mock Interviews", to: user?.role === "student" ? "/student/mock-interview" : "/signup?role=student" },
+        { label: "Skill Assessments", to: user?.role === "student" ? "/student/mock-assessment" : "/signup?role=student" },
+      ],
+    },
+    {
+      heading: "Employers",
+      links: [
+        { label: "For Employers", to: "/employers" },
+        { label: "Post a Job", to: user?.role === "recruiter" ? "/recruiter/post-job" : "/signup?role=recruiter" },
+        { label: "Pricing", to: "/pricing" },
+        { label: "Recruiter Dashboard", to: user?.role === "recruiter" ? "/recruiter-dashboard" : "/login" },
+      ],
+    },
+    {
+      heading: "Resources",
+      links: [
+        { label: "Career Guides", to: "/resources" },
+        { label: "Features", to: "/features" },
+        { label: "How It Works", to: "/how-it-works" },
+        { label: "FAQ", to: "/faq" },
+      ],
+    },
+    {
+      heading: "Company",
+      links: [
+        { label: "About", to: "/about" },
+        { label: "Contact", to: "/contact" },
+        { label: "Security & Trust", to: "/security" },
+        { label: "Privacy Policy", to: "/privacy" },
+        { label: "Terms of Service", to: "/terms" },
+        { label: "Cookie Policy", to: "/cookies" },
+      ],
+    },
+  ];
+
   return (
-    <footer className="bg-ink text-white/70">
-      <div className="max-w-6xl mx-auto px-5 sm:px-6 py-14 md:py-16">
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-8 md:gap-10">
-          {/* Brand column */}
-          <div className="col-span-2 md:col-span-2">
-            <Link to="/" className="flex items-center gap-2.5 mb-4">
-              <img src={logo} alt="" className="w-7 h-7 object-contain" />
-              <span className="font-display font-bold text-lg tracking-tight text-white">
+    <footer className="bg-midnight text-white/75">
+      <div className="max-w-6xl mx-auto px-5 sm:px-6 py-14">
+        <div className="grid grid-cols-2 md:grid-cols-6 gap-8">
+          <div className="col-span-2">
+            <Link to="/" className="inline-flex items-center gap-2.5 mb-4">
+              <span className="w-7 h-7 rounded-md bg-white text-midnight font-bold text-xs flex items-center justify-center">
+                S
+              </span>
+              <span className="font-display font-semibold text-base tracking-tight text-white">
                 Skill2Career
               </span>
             </Link>
-            <p className="text-sm leading-relaxed max-w-xs mb-5">
-              A skill-first hiring platform connecting job-ready talent with roles that
-              actually fit — backed by real ML scoring, not keyword guesswork.
+            <p className="text-sm text-white/65 leading-relaxed max-w-xs mb-5">
+              A skill-first career platform helping candidates prove what they can do
+              and helping recruiters hire with clarity.
             </p>
-            <div className="flex flex-col gap-2 text-sm">
-              <a href="tel:+919876543210" className="flex items-center gap-2 hover:text-white transition-colors w-fit">
-                <Phone className="w-4 h-4" strokeWidth={1.75} />
-                +91 98765 43210
-              </a>
-              <a href="mailto:careers@Skill2Career.com" className="flex items-center gap-2 hover:text-white transition-colors w-fit">
-                <Mail className="w-4 h-4" strokeWidth={1.75} />
-                careers@Skill2Career.com
-              </a>
-            </div>
+            <a
+              href="mailto:support@skill2career.com"
+              className="inline-flex items-center gap-2 text-sm text-white/75 hover:text-white transition-colors"
+            >
+              <Mail className="w-4 h-4" />
+              support@skill2career.com
+            </a>
           </div>
 
-          {footerLinks.map((col) => (
+          {footerColumns.map((col) => (
             <div key={col.heading}>
-              <h4 className="text-white/40 text-xs font-display font-semibold uppercase tracking-widest mb-4">
+              <h3 className="text-white/45 text-xs font-semibold uppercase tracking-wider mb-3.5">
                 {col.heading}
-              </h4>
-              <ul className="space-y-2.5">
-                {col.links.map((link) => {
-                  const targetPath = authRequiredLinks.has(link.label) ? "/signup" : link.to;
-                  return (
-                    <li key={link.label}>
-                      <Link to={targetPath} className="text-sm hover:text-white transition-colors">
-                        {link.label}
-                      </Link>
-                    </li>
-                  );
-                })}
+              </h3>
+              <ul className="space-y-2">
+                {col.links.map((link) => (
+                  <li key={link.label}>
+                    <Link
+                      to={link.to}
+                      className="text-sm text-white/70 hover:text-white transition-colors"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </div>
           ))}
@@ -88,11 +97,13 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="max-w-6xl mx-auto px-5 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-6 text-center text-xs text-white/40">
+        <div className="max-w-6xl mx-auto px-5 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/50">
           <span>© {new Date().getFullYear()} Skill2Career. All rights reserved.</span>
-          <div className="flex items-center gap-4">
-            <Link to="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
-            <Link to="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
+          <div className="flex flex-wrap items-center justify-center gap-5">
+            <Link to="/security" className="hover:text-white transition-colors">Security</Link>
+            <Link to="/privacy" className="hover:text-white transition-colors">Privacy</Link>
+            <Link to="/terms" className="hover:text-white transition-colors">Terms</Link>
+            <Link to="/cookies" className="hover:text-white transition-colors">Cookies</Link>
           </div>
         </div>
       </div>

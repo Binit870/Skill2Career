@@ -16,6 +16,7 @@ const STEPS = [
 export default function MockAssessment() {
   const [step, setStep] = useState("setup");
   const [topic, setTopic] = useState("");
+  const [sessionId, setSessionId] = useState(null);
   const [questions, setQuestions] = useState([]);
   const [timePerQuestion, setTimePerQuestion] = useState(30);
   const [result, setResult] = useState(null);
@@ -37,7 +38,8 @@ export default function MockAssessment() {
   const confirmLeave = () => { setShowLeaveModal(false); setStep("setup"); };
   const cancelLeave = () => setShowLeaveModal(false);
 
-  const handleReady = ({ topic: t, questions: q, timePerQuestion: tpq }) => {
+  const handleReady = ({ sessionId: sid, topic: t, questions: q, timePerQuestion: tpq }) => {
+    setSessionId(sid || null);
     setTopic(t); setQuestions(q); setTimePerQuestion(tpq);
     setResult(null); setError(null); setLoading(false);
     setStep("session");
@@ -46,7 +48,12 @@ export default function MockAssessment() {
   const handleComplete = async (responses, totalTimeTaken) => {
     setLoading(true); setError(null);
     try {
-      const { data } = await API.post("/api/assessment/submit", { topic, responses, total_time_taken: totalTimeTaken });
+      const { data } = await API.post("/api/assessment/submit", {
+        sessionId,
+        topic,
+        responses,
+        total_time_taken: totalTimeTaken,
+      });
       setResult(data); setLoading(false); setStep("result");
     } catch (err) {
       console.error("Submit error:", err?.response?.data || err.message);

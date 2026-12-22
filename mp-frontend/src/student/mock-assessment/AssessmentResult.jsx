@@ -24,10 +24,10 @@ function normalise(raw) {
 }
 
 const GRADE_CFG = {
-  "A+": { bar: "#0E6B52", text: "#0E6B52", bg: "#E9F2EE", border: "#BBDACE" },
-  "A":  { bar: "#0E6B52", text: "#0E6B52", bg: "#E9F2EE", border: "#BBDACE" },
+  "A+": { bar: "#1E3A5F", text: "#1E3A5F", bg: "#EAF0F7", border: "#C4D3E5" },
+  "A":  { bar: "#1E3A5F", text: "#1E3A5F", bg: "#EAF0F7", border: "#C4D3E5" },
   "B":  { bar: "#3b82f6", text: "#2563eb", bg: "#eff6ff", border: "#bfdbfe" },
-  "C":  { bar: "#C99A3B", text: "#C99A3B", bg: "#FBF3E1", border: "#E9D4A3" },
+  "C":  { bar: "#8C6D2E", text: "#8C6D2E", bg: "#FBF3E1", border: "#E9D4A3" },
   "D":  { bar: "#f97316", text: "#ea580c", bg: "#fff7ed", border: "#fed7aa" },
   "F":  { bar: "#ef4444", text: "#dc2626", bg: "#fef2f2", border: "#fecaca" },
 };
@@ -130,10 +130,10 @@ export default function AssessmentResult({ result: raw, topic, onRestart, onView
 
       {/* Stat cards */}
       <div className="grid grid-cols-4 gap-3">
-        <StatCard label="Correct"    value={correct}                      color="#0E6B52" bg="#E9F2EE" border="#BBDACE" />
+        <StatCard label="Correct"    value={correct}                      color="#1E3A5F" bg="#EAF0F7" border="#C4D3E5" />
         <StatCard label="Wrong"      value={wrong}                        color="#dc2626" bg="#fef2f2" border="#fecaca" />
         <StatCard label="MCQ"        value={`${mcq_correct}/${mcq_total}`} color="#2563eb" bg="#eff6ff" border="#bfdbfe" />
-        <StatCard label="True/False" value={`${tf_correct}/${tf_total}`}   color="#C99A3B" bg="#FBF3E1" border="#E9D4A3" />
+        <StatCard label="True/False" value={`${tf_correct}/${tf_total}`}   color="#8C6D2E" bg="#FBF3E1" border="#E9D4A3" />
       </div>
 
       {/* Score bar */}
@@ -191,8 +191,8 @@ export default function AssessmentResult({ result: raw, topic, onRestart, onView
             {filtered.map((r, i) => {
               const isCorrect = r.is_correct;
               const isTimeout = r.timed_out;
-              const cardBg     = isCorrect ? "#E9F2EE" : isTimeout ? "#FBF3E1" : "#fef2f2";
-              const cardBorder = isCorrect ? "#BBDACE" : isTimeout ? "#E9D4A3" : "#fecaca";
+              const cardBg     = isCorrect ? "#EAF0F7" : isTimeout ? "#FBF3E1" : "#fef2f2";
+              const cardBorder = isCorrect ? "#C4D3E5" : isTimeout ? "#E9D4A3" : "#fecaca";
               return (
                 <div key={i} className="rounded-2xl border-[1.5px] p-4 flex gap-3" style={{ background: cardBg, borderColor: cardBorder }}>
                   <div className="shrink-0 mt-0.5">
@@ -208,8 +208,8 @@ export default function AssessmentResult({ result: raw, topic, onRestart, onView
                       <span
                         className="text-[10px] font-bold px-2 py-0.5 rounded-md border"
                         style={r.type === "truefalse"
-                          ? { background: "#FBF3E1", color: "#C99A3B", borderColor: "#E9D4A3" }
-                          : { background: "#E9F2EE", color: "#0E6B52", borderColor: "#BBDACE" }}
+                          ? { background: "#FBF3E1", color: "#8C6D2E", borderColor: "#E9D4A3" }
+                          : { background: "#EAF0F7", color: "#1E3A5F", borderColor: "#C4D3E5" }}
                       >
                         {r.type === "truefalse" ? "T/F" : "MCQ"}
                       </span>

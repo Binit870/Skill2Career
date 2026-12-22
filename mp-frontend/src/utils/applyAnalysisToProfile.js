@@ -1,22 +1,35 @@
 import API from "./api";
 
 /**
- * Takes the response from POST /api/resume/analyze and applies the
- * extracted fields to the student's profile via PUT /api/profile/student.
- *
- * NOTE: the field names read from `analysisResponse` below (name, phone,
- * skills) are placeholders. Once you confirm the actual shape of the
- * /api/resume/analyze response, update the `parsed` object below to match
- * — this is the ONLY place that needs to change; both call sites
- * (OnboardingProfile.jsx and ResumeBuilder.jsx) will pick it up automatically.
+ * Safely applies extracted fields from POST /api/resume/analyze to the
+ * student's profile via PUT /api/profile/student.
+ * Appends each skill individually so Express parses a real string[].
  */
 export async function applyAnalysisToProfile(analysisResponse, authHeaders = {}) {
-  const parsed = analysisResponse?.analysis || analysisResponse || {};
+  const parsed =
+    analysisResponse?.analysis?.extracted_profile ||
+    analysisResponse?.extractedProfile ||
+    analysisResponse?.analysis ||
+    analysisResponse ||
+    {};
 
   const profileFd = new FormData();
-  if (parsed.name) profileFd.append("name", parsed.name);
-  if (parsed.phone) profileFd.append("phone", parsed.phone);
-  if (parsed.skills?.length) profileFd.append("skills", JSON.stringify(parsed.skills));
+  if (parsed.name?.trim()) profileFd.append("name", parsed.name.trim());
+  if (parsed.phone?.trim()) profileFd.append("phone", parsed.phone.trim());
+  if (parsed.college?.trim()) profileFd.append("college", parsed.college.trim());
+  if (parsed.branch?.trim()) profileFd.append("branch", parsed.branch.trim());
+  if (parsed.graduationYear) profileFd.append("graduationYear", String(parsed.graduationYear));
+  if (parsed.cgpa !== null && parsed.cgpa !== undefined && parsed.cgpa !== "") {
+    profileFd.append("cgpa", String(parsed.cgpa));
+  }
+
+  if (Array.isArray(parsed.skills) && parsed.skills.length > 0) {
+    parsed.skills.forEach((skill) => {
+      if (typeof skill === "string" && skill.trim()) {
+        profileFd.append("skills", skill.trim());
+      }
+    });
+  }
 
   return API.put("/api/profile/student", profileFd, {
     headers: { ...authHeaders, "Content-Type": "multipart/form-data" },

@@ -14,9 +14,9 @@ const FUNNEL_ORDER = ["Pending", "Reviewed", "Shortlisted", "Rejected", "Hired"]
 const FUNNEL_COLORS = {
   Pending: "#9a9e96",
   Reviewed: "#3b82f6",
-  Shortlisted: "#C99A3B",
+  Shortlisted: "#8C6D2E",
   Rejected: "#ef4444",
-  Hired: "#0E6B52",
+  Hired: "#1E3A5F",
 };
 
 function StatCard({ icon: Icon, label, value, accent = "pine" }) {
@@ -119,12 +119,12 @@ export default function RecruiterAnalytics() {
             ) : (
               <ResponsiveContainer width="100%" height={240}>
                 <BarChart data={funnelData} layout="vertical" margin={{ left: 10 }}>
-                  <CartesianGrid horizontal={false} stroke="#E7E4DA" />
+                  <CartesianGrid horizontal={false} stroke="#E4E2DA" />
                   <XAxis type="number" tick={{ fontSize: 11, fill: "#9a9e96" }} axisLine={false} tickLine={false} />
                   <YAxis dataKey="status" type="category" width={80} tick={{ fontSize: 12, fill: "#2B322D" }} axisLine={false} tickLine={false} />
                   <Tooltip
-                    contentStyle={{ borderRadius: 12, border: "1px solid #E7E4DA", fontSize: 12 }}
-                    cursor={{ fill: "rgba(14,107,82,0.06)" }}
+                    contentStyle={{ borderRadius: 12, border: "1px solid #E4E2DA", fontSize: 12 }}
+                    cursor={{ fill: "rgba(30,58,95,0.06)" }}
                   />
                   <Bar dataKey="count" radius={[0, 6, 6, 0]}>
                     {funnelData.map((entry) => (
@@ -147,11 +147,11 @@ export default function RecruiterAnalytics() {
             ) : (
               <ResponsiveContainer width="100%" height={240}>
                 <LineChart data={trendData}>
-                  <CartesianGrid vertical={false} stroke="#E7E4DA" />
+                  <CartesianGrid vertical={false} stroke="#E4E2DA" />
                   <XAxis dataKey="date" tick={{ fontSize: 10, fill: "#9a9e96" }} axisLine={false} tickLine={false} />
                   <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#9a9e96" }} axisLine={false} tickLine={false} />
-                  <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #E7E4DA", fontSize: 12 }} />
-                  <Line type="monotone" dataKey="count" stroke="#0E6B52" strokeWidth={2.5} dot={{ r: 3, fill: "#0E6B52" }} />
+                  <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #E4E2DA", fontSize: 12 }} />
+                  <Line type="monotone" dataKey="count" stroke="#1E3A5F" strokeWidth={2.5} dot={{ r: 3, fill: "#1E3A5F" }} />
                 </LineChart>
               </ResponsiveContainer>
             )}

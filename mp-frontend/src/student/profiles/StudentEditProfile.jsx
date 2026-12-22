@@ -70,23 +70,23 @@ const InputField = ({ icon: Icon, label, name, placeholder, value, onChange, typ
         style={{
           width: "100%", paddingLeft: 38, paddingRight: 14,
           paddingTop: 11, paddingBottom: 11,
-          background: "#F7F5EF",
-          border: "1.5px solid #E7E4DA",
+          background: "#FAF8F3",
+          border: "1.5px solid #E4E2DA",
           borderRadius: 10, fontSize: 13.5,
-          color: "#0D1512", outline: "none",
+          color: "#0F243D", outline: "none",
           transition: "border-color 0.2s, box-shadow 0.2s, background 0.2s",
           boxSizing: "border-box",
         }}
         onFocus={(e) => {
-          e.target.style.borderColor = "#0E6B52";
-          e.target.style.boxShadow = "0 0 0 3px rgba(5,150,105,0.09)";
+          e.target.style.borderColor = "#1E3A5F";
+          e.target.style.boxShadow = "0 0 0 3px rgba(30,58,95,0.09)";
           e.target.style.background = "#fff";
-          e.target.previousSibling.style.color = "#0E6B52";
+          e.target.previousSibling.style.color = "#1E3A5F";
         }}
         onBlur={(e) => {
-          e.target.style.borderColor = "#E7E4DA";
+          e.target.style.borderColor = "#E4E2DA";
           e.target.style.boxShadow = "none";
-          e.target.style.background = "#F7F5EF";
+          e.target.style.background = "#FAF8F3";
           e.target.previousSibling.style.color = "#9a9e96";
         }}
       />
@@ -97,14 +97,14 @@ const InputField = ({ icon: Icon, label, name, placeholder, value, onChange, typ
 /* ── Section Divider ── */
 const SectionLabel = ({ label }) => (
   <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "4px 0" }}>
-    <div style={{ flex: 1, height: 1, background: "#E9F2EE", borderTop: "1px solid #CFE7DD" }} />
+    <div style={{ flex: 1, height: 1, background: "#EAF0F7", borderTop: "1px solid #D5E0EE" }} />
     <span style={{
       fontSize: 10.5, fontWeight: 700, color: "#6b6f68",
       textTransform: "uppercase", letterSpacing: "0.1em",
     }}>
       {label}
     </span>
-    <div style={{ flex: 1, height: 1, background: "#E9F2EE", borderTop: "1px solid #CFE7DD" }} />
+    <div style={{ flex: 1, height: 1, background: "#EAF0F7", borderTop: "1px solid #D5E0EE" }} />
   </div>
 );
 
@@ -118,7 +118,7 @@ const IconBtn = ({ onClick, disabled, children, accent = false }) => (
       display: "flex", alignItems: "center", justifyContent: "center",
       borderRadius: 8, border: "none",
       background: "transparent",
-      color: accent ? "#3FA37F" : "rgba(255,255,255,0.6)",
+      color: accent ? "#345680" : "rgba(255,255,255,0.6)",
       cursor: disabled ? "not-allowed" : "pointer",
       opacity: disabled ? 0.3 : 1,
       transition: "all 0.15s",
@@ -126,12 +126,12 @@ const IconBtn = ({ onClick, disabled, children, accent = false }) => (
     onMouseEnter={(e) => {
       if (!disabled) {
         e.currentTarget.style.background = "rgba(255,255,255,0.1)";
-        e.currentTarget.style.color = accent ? "#6FA98D" : "#fff";
+        e.currentTarget.style.color = accent ? "#4A6F9E" : "#fff";
       }
     }}
     onMouseLeave={(e) => {
       e.currentTarget.style.background = "transparent";
-      e.currentTarget.style.color = accent ? "#3FA37F" : "rgba(255,255,255,0.6)";
+      e.currentTarget.style.color = accent ? "#345680" : "rgba(255,255,255,0.6)";
     }}
   >
     {children}
@@ -159,7 +159,7 @@ const ShareModal = ({ url, onClose }) => {
     >
       <div
         style={{
-          background: "#0D1512", border: "1px solid rgba(255,255,255,0.1)",
+          background: "#0F243D", border: "1px solid rgba(255,255,255,0.1)",
           borderRadius: 20, padding: 24, width: 320,
           boxShadow: "0 32px 80px rgba(0,0,0,0.4)",
         }}
@@ -182,7 +182,7 @@ const ShareModal = ({ url, onClose }) => {
             {url?.slice(0, 40)}...
           </span>
           <button onClick={copyLink} style={{
-            fontSize: 11, fontWeight: 600, color: "#3FA37F",
+            fontSize: 11, fontWeight: 600, color: "#345680",
             background: "none", border: "none", cursor: "pointer", flexShrink: 0,
           }}>
             {copied ? "Copied!" : "Copy"}
@@ -202,7 +202,7 @@ const ShareModal = ({ url, onClose }) => {
                 padding: 12, borderRadius: 12,
                 border: "1px solid rgba(255,255,255,0.1)",
                 background: "transparent", cursor: "pointer",
-                color: "#3FA37F", transition: "all 0.15s",
+                color: "#345680", transition: "all 0.15s",
               }}
               onMouseEnter={(e) => e.currentTarget.style.background = "rgba(52,211,153,0.1)"}
               onMouseLeave={(e) => e.currentTarget.style.background = "transparent"}
@@ -389,7 +389,7 @@ const StudentEditProfile = () => {
     <div
       style={{
         minHeight: "100vh",
-        background: "linear-gradient(150deg, #E9F2EE 0%, #ffffff 45%, #E9F2EE 100%)",
+        background: "linear-gradient(150deg, #EAF0F7 0%, #ffffff 45%, #EAF0F7 100%)",
         display: "flex", justifyContent: "center", alignItems: "flex-start",
         padding: "40px 16px",
       }}
@@ -404,7 +404,7 @@ const StudentEditProfile = () => {
         <div style={{
           position: "absolute", bottom: "-6%", left: "-6%",
           width: 380, height: 380, borderRadius: "50%",
-          background: "radial-gradient(circle, rgba(5,150,105,0.05) 0%, transparent 65%)",
+          background: "radial-gradient(circle, rgba(30,58,95,0.05) 0%, transparent 65%)",
         }} />
       </div>
 
@@ -419,13 +419,13 @@ const StudentEditProfile = () => {
         }}
       >
         {/* Top accent stripe */}
-        <div style={{ height: 4, background: "linear-gradient(90deg, #0E6B52, #3FA37F, #BBDACE)" }} />
+        <div style={{ height: 4, background: "linear-gradient(90deg, #1E3A5F, #345680, #C4D3E5)" }} />
 
         {/* Hero Banner */}
         <div
           style={{
             height: 148,
-            background: "linear-gradient(135deg, #143D30 0%, #065f46 55%, #047857 100%)",
+            background: "linear-gradient(135deg, #162C49 0%, #065f46 55%, #047857 100%)",
             position: "relative", overflow: "hidden",
             display: "flex", alignItems: "center", padding: "0 32px", gap: 20,
           }}
@@ -440,12 +440,12 @@ const StudentEditProfile = () => {
           <div style={{
             position: "absolute", right: 40, top: -30,
             width: 160, height: 160, borderRadius: "50%", opacity: 0.15,
-            background: "radial-gradient(circle, #6FA98D, transparent 70%)",
+            background: "radial-gradient(circle, #4A6F9E, transparent 70%)",
           }} />
           <div style={{
             position: "absolute", left: -20, bottom: -20,
             width: 120, height: 120, borderRadius: "50%", opacity: 0.1,
-            background: "radial-gradient(circle, #3FA37F, transparent 70%)",
+            background: "radial-gradient(circle, #345680, transparent 70%)",
           }} />
 
           {/* Avatar area */}
@@ -475,10 +475,10 @@ const StudentEditProfile = () => {
                 border: "2px solid #fff",
                 display: "flex", alignItems: "center", justifyContent: "center",
                 cursor: "pointer",
-                boxShadow: "0 2px 8px rgba(5,150,105,0.4)",
+                boxShadow: "0 2px 8px rgba(30,58,95,0.4)",
                 transition: "background 0.2s", zIndex: 3,
               }}
-              onMouseEnter={(e) => e.currentTarget.style.background = "#0E6B52"}
+              onMouseEnter={(e) => e.currentTarget.style.background = "#1E3A5F"}
               onMouseLeave={(e) => e.currentTarget.style.background = "#159A72"}
             >
               <RiCameraLine size={13} color="#fff" />
@@ -496,7 +496,7 @@ const StudentEditProfile = () => {
             }}>
               {form.name || "Your Name"}
             </h2>
-            <p style={{ color: "#6FA98D", fontSize: 13, margin: "4px 0 0", opacity: 0.85 }}>
+            <p style={{ color: "#4A6F9E", fontSize: 13, margin: "4px 0 0", opacity: 0.85 }}>
               {form.college || "College"}
               {form.branch && ` · ${form.branch}`}
             </p>
@@ -557,7 +557,7 @@ const StudentEditProfile = () => {
             {/* Resume section */}
             <div style={{
               display: "flex", alignItems: "center", justifyContent: "space-between",
-              background: "#F7F5EF", border: "1.5px solid #E7E4DA",
+              background: "#FAF8F3", border: "1.5px solid #E4E2DA",
               borderRadius: 12, padding: "14px 16px", marginTop: 14,
             }}>
               <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
@@ -578,7 +578,7 @@ const StudentEditProfile = () => {
                       onClick={openPdf}
                       style={{
                         display: "flex", alignItems: "center", gap: 4,
-                        fontSize: 11.5, color: "#0E6B52", fontWeight: 500,
+                        fontSize: 11.5, color: "#1E3A5F", fontWeight: 500,
                         background: "none", border: "none", cursor: "pointer",
                         marginTop: 2, padding: 0,
                       }}
@@ -588,7 +588,7 @@ const StudentEditProfile = () => {
                     </button>
                   )}
                   {resumeFile && (
-                    <p style={{ fontSize: 11.5, color: "#0E6B52", fontWeight: 500, margin: "2px 0 0" }}>
+                    <p style={{ fontSize: 11.5, color: "#1E3A5F", fontWeight: 500, margin: "2px 0 0" }}>
                       ✓ Ready to upload
                     </p>
                   )}
@@ -598,14 +598,14 @@ const StudentEditProfile = () => {
               <label style={{
                 display: "flex", alignItems: "center", gap: 6,
                 padding: "8px 16px", borderRadius: 10,
-                background: "#fff", border: "1.5px solid #E7E4DA",
+                background: "#fff", border: "1.5px solid #E4E2DA",
                 fontSize: 12, fontWeight: 600, color: "#2B322D",
                 cursor: "pointer",
                 transition: "all 0.2s",
                 boxShadow: "0 1px 4px rgba(0,0,0,0.05)",
               }}
               onMouseEnter={(e) => e.currentTarget.style.borderColor = "#9a9e96"}
-              onMouseLeave={(e) => e.currentTarget.style.borderColor = "#E7E4DA"}
+              onMouseLeave={(e) => e.currentTarget.style.borderColor = "#E4E2DA"}
               >
                 <RiUploadLine size={13} />
                 {form.resume ? "Replace" : "Upload PDF"}
@@ -628,23 +628,23 @@ const StudentEditProfile = () => {
                 borderRadius: 12,
                 background: loading
                   ? "#D6D3C7"
-                  : "linear-gradient(135deg, #143D30, #0E6B52)",
+                  : "linear-gradient(135deg, #162C49, #1E3A5F)",
                 border: "none",
                 color: "#fff", fontSize: 14, fontWeight: 600,
                 cursor: loading ? "not-allowed" : "pointer",
                 display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
-                boxShadow: loading ? "none" : "0 6px 18px rgba(5,150,105,0.3)",
+                boxShadow: loading ? "none" : "0 6px 18px rgba(30,58,95,0.3)",
                 transition: "all 0.2s",
                 letterSpacing: "0.01em",
               }}
               onMouseEnter={(e) => {
                 if (!loading) {
-                  e.currentTarget.style.boxShadow = "0 8px 24px rgba(5,150,105,0.4)";
+                  e.currentTarget.style.boxShadow = "0 8px 24px rgba(30,58,95,0.4)";
                   e.currentTarget.style.transform = "translateY(-1px)";
                 }
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.boxShadow = "0 6px 18px rgba(5,150,105,0.3)";
+                e.currentTarget.style.boxShadow = "0 6px 18px rgba(30,58,95,0.3)";
                 e.currentTarget.style.transform = "translateY(0)";
               }}
             >
@@ -678,7 +678,7 @@ const StudentEditProfile = () => {
           style={{
             position: "fixed", inset: 0, zIndex: 50,
             display: "flex", flexDirection: "column",
-            background: "#0D1512",
+            background: "#0F243D",
           }}
         >
           {/* Top toolbar */}
@@ -820,7 +820,7 @@ const StudentEditProfile = () => {
             display: "flex", flexDirection: "column",
             alignItems: "center", justifyContent: "flex-start",
             padding: "24px 16px",
-            background: "#0D1512",
+            background: "#0F243D",
           }}>
             {pdfError ? (
               <div style={{
@@ -846,7 +846,7 @@ const StudentEditProfile = () => {
                   <button onClick={downloadPdf} style={{
                     display: "flex", alignItems: "center", gap: 8,
                     padding: "10px 16px", borderRadius: 12,
-                    background: "#0E6B52", border: "none",
+                    background: "#1E3A5F", border: "none",
                     color: "#fff", fontSize: 12, fontWeight: 700,
                     cursor: "pointer",
                   }}>
@@ -877,7 +877,7 @@ const StudentEditProfile = () => {
                     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, marginTop: 96 }}>
                       <div style={{
                         width: 40, height: 40,
-                        border: "2px solid #0E6B52", borderTopColor: "transparent",
+                        border: "2px solid #1E3A5F", borderTopColor: "transparent",
                         borderRadius: "50%", animation: "spin 0.7s linear infinite",
                       }} />
                       <p style={{ color: "rgba(255,255,255,0.3)", fontSize: 12 }}>
@@ -916,9 +916,9 @@ const StudentEditProfile = () => {
                       width: 28, height: 28, borderRadius: 6,
                       border: "none", cursor: "pointer",
                       fontSize: 11, fontWeight: 600,
-                      background: n === pageNumber ? "#0E6B52" : "transparent",
+                      background: n === pageNumber ? "#1E3A5F" : "transparent",
                       color: n === pageNumber ? "#fff" : "rgba(255,255,255,0.3)",
-                      boxShadow: n === pageNumber ? "0 4px 12px rgba(5,150,105,0.3)" : "none",
+                      boxShadow: n === pageNumber ? "0 4px 12px rgba(30,58,95,0.3)" : "none",
                       transition: "all 0.15s", flexShrink: 0,
                     }}
                     onMouseEnter={(e) => { if (n !== pageNumber) e.currentTarget.style.color = "rgba(255,255,255,0.7)"; }}
@@ -941,7 +941,7 @@ const StudentEditProfile = () => {
                   type="range" min={50} max={300} step={25}
                   value={Math.round(pdfZoom * 100)}
                   onChange={e => setPdfZoom(+(e.target.value / 100).toFixed(2))}
-                  style={{ width: 96, accentColor: "#0E6B52", cursor: "pointer" }}
+                  style={{ width: 96, accentColor: "#1E3A5F", cursor: "pointer" }}
                 />
                 <RiZoomInLine size={12} color="rgba(255,255,255,0.3)" />
                 <span style={{ color: "rgba(255,255,255,0.3)", fontSize: 11, fontFamily: "monospace", width: 36 }}>
@@ -977,13 +977,13 @@ const StudentEditProfile = () => {
             <h3 style={{
               fontFamily: "'Inter Tight', sans-serif",
               fontSize: 18, fontWeight: 600,
-              textAlign: "center", marginBottom: 16, color: "#0D1512",
+              textAlign: "center", marginBottom: 16, color: "#0F243D",
             }}>
               Crop Profile Photo
             </h3>
             <div style={{
               position: "relative", width: "100%", height: 256,
-              background: "#0D1512", borderRadius: 14, overflow: "hidden",
+              background: "#0F243D", borderRadius: 14, overflow: "hidden",
             }}>
               <Cropper
                 image={imageSrc}
@@ -1014,10 +1014,10 @@ const StudentEditProfile = () => {
                 onClick={handleSaveCrop}
                 style={{
                   flex: 1, padding: "11px 0", borderRadius: 10,
-                  background: "linear-gradient(135deg, #0E6B52, #159A72)",
+                  background: "linear-gradient(135deg, #1E3A5F, #159A72)",
                   border: "none", fontSize: 13.5, fontWeight: 600,
                   color: "#fff", cursor: "pointer",
-                  boxShadow: "0 4px 14px rgba(5,150,105,0.3)",
+                  boxShadow: "0 4px 14px rgba(30,58,95,0.3)",
                 }}
               >
                 Save Photo

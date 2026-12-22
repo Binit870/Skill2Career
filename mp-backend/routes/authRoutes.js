@@ -1,5 +1,13 @@
 import express from "express";
-import { signup, login, getMe, forgotPassword, resetPassword } from "../controllers/authController.js";
+import {
+  signup,
+  login,
+  getMe,
+  forgotPassword,
+  resetPassword,
+  changePassword,
+  deleteAccount,
+} from "../controllers/authController.js";
 import { protect } from "../middlewares/authMiddleware.js";
 import { authLimiter } from "../middlewares/rateLimiter.js";
 
@@ -13,5 +21,7 @@ router.post("/reset-password/:token", authLimiter, resetPassword);
 // ── Protected: returns full profile of logged-in user ──
 // Used by ApplyModal to pre-fill the application form
 router.get("/me", protect, getMe);
+router.patch("/change-password", protect, changePassword);
+router.delete("/account", protect, deleteAccount);
 
 export default router;
