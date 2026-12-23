@@ -42,7 +42,7 @@ app.use(compression());
 // .filter(Boolean) drops CLIENT_URL when it's unset in a given environment,
 // instead of passing `undefined` into the allowed-origins array.
 app.use(cors({
-  origin: [process.env.CLIENT_URL, "http://localhost:5173", "https://skill-2-job.vercel.app"].filter(Boolean),
+  origin: [process.env.CLIENT_URL, "http://localhost:5173", "https://skill-2-career.vercel.app"].filter(Boolean),
   methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
   credentials: true,
   allowedHeaders: ["Content-Type", "Authorization"],

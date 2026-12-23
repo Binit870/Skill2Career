@@ -37,13 +37,15 @@ def rate_limit_key(request: Request) -> str:
 
 limiter = Limiter(key_func=rate_limit_key)
 
-# ── Preload the heavy model at startup so the first request doesn't time out ──
+# ── Preload models & caches at startup so the first request is fast ──────────
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     print("🚀 Preloading sentence-transformer model...")
     from ml_models import get_sentence_model, get_sklearn_models
-    get_sentence_model()      # downloads / loads all-MiniLM-L6-v2
+    from analysis_service import _get_role_embeddings
+    get_sentence_model()      # loads baked all-MiniLM-L6-v2 from disk (no download in prod)
     get_sklearn_models()      # loads placement_model, ats_model, vectorizer
+    _get_role_embeddings()    # precomputes role embeddings once
     print("✅ Models ready.")
     yield
 

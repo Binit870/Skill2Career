@@ -30,9 +30,9 @@ def evaluate_answers(role: str, responses: list) -> dict:
     model = get_sentence_model()
     questions_data = _load_questions()
 
-    results = []
-    total_score = 0
-    scored_count = 0
+    # Pass 1: resolve reference answers and separate items needing embedding
+    prepared = []
+    texts_to_encode = []
 
     for item in responses:
         question = item["question"]
@@ -54,6 +54,24 @@ def evaluate_answers(role: str, responses: list) -> dict:
                     break
 
         if not ideal_answer:
+            prepared.append(("missing_ref", question, student_answer, None))
+        elif not student_answer:
+            prepared.append(("empty_answer", question, student_answer, None))
+        else:
+            idx = len(texts_to_encode)
+            texts_to_encode.append(ideal_answer)
+            texts_to_encode.append(student_answer)
+            prepared.append(("score", question, student_answer, idx))
+
+    # Batch-encode all ideal/student answer pairs in a single forward pass on CPU
+    embeddings = model.encode(texts_to_encode) if texts_to_encode else []
+
+    results = []
+    total_score = 0
+    scored_count = 0
+
+    for status, question, student_answer, idx in prepared:
+        if status == "missing_ref":
             results.append({
                 "question": question,
                 "score": 0,
@@ -63,7 +81,7 @@ def evaluate_answers(role: str, responses: list) -> dict:
 
         scored_count += 1
 
-        if not student_answer:
+        if status == "empty_answer":
             results.append({
                 "question": question,
                 "score": 0,
@@ -71,8 +89,8 @@ def evaluate_answers(role: str, responses: list) -> dict:
             })
             continue
 
-        ideal_emb = model.encode(ideal_answer)
-        student_emb = model.encode(student_answer)
+        ideal_emb = embeddings[idx]
+        student_emb = embeddings[idx + 1]
         similarity = float(cosine_similarity([ideal_emb], [student_emb])[0][0])
 
         # Gentle adjustment if an answer is extremely short (1–4 words)
