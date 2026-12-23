@@ -15,7 +15,11 @@ def get_sentence_model() -> Any:
     global _sentence_model
     if _sentence_model is None:
         from sentence_transformers import SentenceTransformer  # lazy import
-        _sentence_model = SentenceTransformer("all-MiniLM-L6-v2")
+        local_model_path = os.getenv("MODEL_PATH", "/app/model_cache/all-MiniLM-L6-v2")
+        if local_model_path and os.path.isdir(local_model_path):
+            _sentence_model = SentenceTransformer(local_model_path, local_files_only=True)
+        else:
+            _sentence_model = SentenceTransformer("all-MiniLM-L6-v2")
     return _sentence_model
 
 

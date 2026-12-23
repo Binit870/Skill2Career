@@ -35,7 +35,7 @@ export const analyzeResume = asyncHandler(async (req, res) => {
         // Lets the ML service's rate limiter key on the actual end user.
         "X-User-Id": req.user.id.toString(),
       },
-      timeout: 30000,
+      timeout: 60000,
     });
   } catch (err) {
     const mlStatus = err.response?.status;
