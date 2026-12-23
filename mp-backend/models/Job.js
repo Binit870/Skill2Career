@@ -88,8 +88,11 @@ const jobSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Text index for search
-jobSchema.index({ title: "text", company: "text", description: "text" });
+// Indexes for scalable search, filtering, and sorting
+jobSchema.index({ title: "text", company: "text", description: "text", skills: "text" });
+jobSchema.index({ status: 1, createdAt: -1 });
+jobSchema.index({ status: 1, jobType: 1, salaryMax: -1 });
+jobSchema.index({ recruiter: 1, createdAt: -1 });
 
 const Job = mongoose.model("Job", jobSchema);
 export default Job;

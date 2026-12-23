@@ -46,9 +46,12 @@ export default function AssessmentSession({
           const filled = [...responsesRef.current];
           for (let i = filled.length; i < totalQ; i++) {
             filled.push({
-              question: questions[i].question, type: questions[i].type,
-              selected_option: "", correct_answer: questions[i].answer,
-              explanation: questions[i].explanation || "", time_taken: 0, timed_out: true,
+              id: questions[i].id,
+              question: questions[i].question,
+              type: questions[i].type,
+              selected_option: "",
+              time_taken: 0,
+              timed_out: true,
             });
           }
           responsesRef.current = filled;
@@ -87,9 +90,12 @@ export default function AssessmentSession({
     if (!q) return;
     const timeTaken = Math.round((Date.now() - startRef.current) / 1000);
     responsesRef.current = [...responsesRef.current, {
-      question: q.question, type: q.type,
-      selected_option: option || "", correct_answer: q.answer,
-      explanation: q.explanation || "", time_taken: timeTaken, timed_out: timedOut,
+      id: q.id,
+      question: q.question,
+      type: q.type,
+      selected_option: option || "",
+      time_taken: timeTaken,
+      timed_out: timedOut,
     }];
     setSelectedOpt(option);
     setAdvancing(true);
@@ -120,8 +126,8 @@ export default function AssessmentSession({
 
   const perQPct    = (perQTime / timePerQuestion) * 100;
   const overallPct = (overallTime / totalSeconds) * 100;
-  const timerColor = perQPct > 50 ? "#0E6B52" : perQPct > 25 ? "#C99A3B" : "#dc2626";
-  const globalColor= overallPct > 50 ? "#0E6B52" : overallPct > 25 ? "#C99A3B" : "#dc2626";
+  const timerColor = perQPct > 50 ? "#1E3A5F" : perQPct > 25 ? "#8C6D2E" : "#dc2626";
+  const globalColor= overallPct > 50 ? "#1E3A5F" : overallPct > 25 ? "#8C6D2E" : "#dc2626";
   const isTF       = current.type === "truefalse";
   const progress   = Math.round((currentIdx / totalQ) * 100);
 
@@ -186,7 +192,7 @@ export default function AssessmentSession({
         <div className="flex justify-center mb-6">
           <div className="relative w-[72px] h-[72px]">
             <svg width="72" height="72" viewBox="0 0 72 72">
-              <circle cx="36" cy="36" r="30" fill="none" stroke="#E7E4DA" strokeWidth="5" />
+              <circle cx="36" cy="36" r="30" fill="none" stroke="#E4E2DA" strokeWidth="5" />
               <circle
                 cx="36" cy="36" r="30" fill="none"
                 stroke={timerColor} strokeWidth="5"
@@ -243,7 +249,7 @@ export default function AssessmentSession({
                 className={`flex items-center gap-3 rounded-xl px-4 py-3.5 text-sm font-semibold text-left w-full transition-all duration-150
                   ${isTF ? "flex-1 justify-center py-4.5 text-base" : ""}
                   ${isSelected
-                    ? "border-2 border-pine bg-pine/8 text-moss shadow-[0_0_0_3px_rgba(14,107,82,0.12)]"
+                    ? "border-2 border-pine bg-pine/8 text-moss shadow-[0_0_0_3px_rgba(30,58,95,0.12)]"
                     : dimmed
                       ? "border-[1.5px] border-mist bg-paper/60 text-ink/25 cursor-default"
                       : "border-[1.5px] border-mist bg-paper/60 text-ink/70 hover:border-pine/40 hover:bg-pine/8 hover:translate-x-0.5"
@@ -279,7 +285,7 @@ export default function AssessmentSession({
           <div
             key={i}
             className={`h-1.5 rounded-full transition-all duration-300 ${i === currentIdx ? "w-5.5" : "w-1.5"}`}
-            style={{ background: i < currentIdx ? "#0E6B52" : i === currentIdx ? "#4ade80" : "#E7E4DA" }}
+            style={{ background: i < currentIdx ? "#1E3A5F" : i === currentIdx ? "#3B6291" : "#E4E2DA" }}
           />
         ))}
       </div>

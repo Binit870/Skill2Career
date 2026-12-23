@@ -8,10 +8,10 @@ import API from "../../utils/api.js";
 const TOPIC_ICONS = { aptitude: "🧮", reasoning: "🧩", verbal: "📖", technical: "💻", ml: "🤖" };
 
 const GRADE_CFG = {
-  "A+": { text: "#0E6B52", bg: "#E9F2EE", border: "#BBDACE" },
-  "A":  { text: "#0E6B52", bg: "#E9F2EE", border: "#BBDACE" },
+  "A+": { text: "#1E3A5F", bg: "#EAF0F7", border: "#C4D3E5" },
+  "A":  { text: "#1E3A5F", bg: "#EAF0F7", border: "#C4D3E5" },
   "B":  { text: "#2563eb", bg: "#eff6ff", border: "#bfdbfe" },
-  "C":  { text: "#C99A3B", bg: "#FBF3E1", border: "#E9D4A3" },
+  "C":  { text: "#8C6D2E", bg: "#FBF3E1", border: "#E9D4A3" },
   "D":  { text: "#ea580c", bg: "#fff7ed", border: "#fed7aa" },
   "F":  { text: "#dc2626", bg: "#fef2f2", border: "#fecaca" },
 };
@@ -167,7 +167,7 @@ export default function AssessmentHistory({ onBack }) {
                         className="h-full rounded-full transition-all duration-700"
                         style={{
                           width: `${h.scorePercent}%`,
-                          background: h.scorePercent >= 70 ? "linear-gradient(90deg,#4ade80,#0E6B52)" : h.scorePercent >= 40 ? "#C99A3B" : "#f87171",
+                          background: h.scorePercent >= 70 ? "linear-gradient(90deg,#3B6291,#1E3A5F)" : h.scorePercent >= 40 ? "#8C6D2E" : "#f87171",
                         }}
                       />
                     </div>

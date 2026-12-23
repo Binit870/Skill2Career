@@ -50,7 +50,8 @@ export const applyForJob = asyncHandler(async (req, res) => {
   let resumeData = null;
 
   if (req.file) {
-    const result = await uploadToCloudinary(req.file.buffer, "application_resumes", "pdf");
+    const ext = req.file.originalname.split(".").pop()?.toLowerCase() || "pdf";
+    const result = await uploadToCloudinary(req.file.buffer, "application_resumes", ext);
     resumeData = {
       url: result.secure_url,
       originalName: req.file.originalname,
@@ -184,7 +185,8 @@ export const getRecruiterApplications = asyncHandler(async (req, res) => {
     { $match: { recruiter: req.user._id } },
     { $group: { _id: "$status", count: { $sum: 1 } } },
   ]);
-  const statusCounts = { All: applications.length };
+  const totalAcrossAll = counts.reduce((sum, c) => sum + c.count, 0);
+  const statusCounts = { All: totalAcrossAll };
   counts.forEach((c) => { statusCounts[c._id] = c.count; });
 
   res.status(200).json({

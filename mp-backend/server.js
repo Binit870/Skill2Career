@@ -16,10 +16,14 @@ import applicationRoutes from "./routes/applicationRoutes.js";
 import asessmentRoutes from "./routes/mockAssessmentRoutes.js";
 import notificationRoutes from "./routes/notificationRoutes.js";
 import recruiterAnalyticsRoutes from "./routes/recruiterAnalyticsRoutes.js";
+import contactRoutes from "./routes/contactRoutes.js";
 import { errorHandler, notFound } from "./middlewares/errorHandler.js";
 import { apiLimiter } from "./middlewares/rateLimiter.js";
 
 const app = express();
+
+// Respect proxy headers (Render / Railway / Vercel) so rate limiting tracks real client IPs
+app.set("trust proxy", 1);
 
 // Connect Database
 connectDB();
@@ -64,6 +68,12 @@ app.use("/api/assessment", asessmentRoutes);
 app.use("/api/applications", applicationRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/recruiter/analytics", recruiterAnalyticsRoutes);
+app.use("/api/contact", contactRoutes);
+
+// Health check endpoint
+app.get("/api/health", (_req, res) => {
+  res.status(200).json({ success: true, status: "ok", service: "Skill2Career API" });
+});
 
 // Serve uploaded files (resumes, profile images, logos) as static assets
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));

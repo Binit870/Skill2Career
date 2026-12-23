@@ -1,8 +1,8 @@
 import { useState, useContext } from "react";
 import { AuthContext } from "../context/AuthContext";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import toast from "react-hot-toast";
-import { User, Mail, Lock, ArrowRight, GraduationCap, Briefcase } from "lucide-react";
+import { User, Mail, Lock, ArrowRight, GraduationCap, Briefcase, AlertCircle } from "lucide-react";
 import AuthShell from "../components/auth/AuthShell";
 import AuthField from "../components/auth/AuthField";
 
@@ -19,21 +19,39 @@ const PANEL = {
 const Signup = () => {
   const { signup } = useContext(AuthContext);
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const initialRole = searchParams.get("role") === "recruiter" ? "recruiter" : "student";
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [form, setForm] = useState({ name: "", email: "", password: "", role: "student" });
+  const [errorMsg, setErrorMsg] = useState("");
+  const [form, setForm] = useState({ name: "", email: "", password: "", role: initialRole });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setErrorMsg("");
+
+    if (!form.name.trim()) {
+      setErrorMsg("Please enter your full name.");
+      return;
+    }
+    if (!form.email.trim()) {
+      setErrorMsg("Please enter a valid email address.");
+      return;
+    }
+    if (form.password.length < 8) {
+      setErrorMsg("Password must be at least 8 characters long.");
+      return;
+    }
+
     try {
       setLoading(true);
-      const res = await signup(form.name, form.email, form.password, form.role);
-      toast.success("Account created successfully!");
-      setTimeout(() => {
-        navigate(res.user.role === "student" ? "/student/onboarding" : "/recruiter/profile");
-      }, 1000);
+      const res = await signup(form.name.trim(), form.email.trim(), form.password, form.role);
+      toast.success("Account created! Let's finish setting up your profile.");
+      navigate(res.user.role === "student" ? "/student/onboarding" : "/recruiter/edit-profile");
     } catch (err) {
-      toast.error(err.response?.data?.message || "Something went wrong");
+      const msg = err.response?.data?.message || "Could not create your account. Please try again.";
+      setErrorMsg(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
@@ -49,6 +67,12 @@ const Signup = () => {
       </p>
 
       <form onSubmit={handleSubmit} className="space-y-4">
+        {errorMsg && (
+          <div role="alert" className="flex items-start gap-2 p-3 rounded-md bg-red-50 border border-red-200 text-xs font-medium text-red-800">
+            <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
+            <span>{errorMsg}</span>
+          </div>
+        )}
         <AuthField
           label="Full name"
           icon={User}

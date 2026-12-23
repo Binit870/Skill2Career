@@ -44,10 +44,10 @@ export default function FeedbackReport({ feedback, role, setStep }) {
         <div className="flex justify-center mb-4.5">
           <div className="relative w-[110px] h-[110px]">
             <svg width="110" height="110" viewBox="0 0 120 120" className="-rotate-90">
-              <circle cx="60" cy="60" r={radius} fill="none" stroke="#E7E4DA" strokeWidth="8" />
+              <circle cx="60" cy="60" r={radius} fill="none" stroke="#E4E2DA" strokeWidth="8" />
               <circle
                 cx="60" cy="60" r={radius}
-                fill="none" stroke="#0E6B52"
+                fill="none" stroke="#1E3A5F"
                 strokeWidth="8" strokeLinecap="round"
                 strokeDasharray={circumference}
                 strokeDashoffset={dashOffset}

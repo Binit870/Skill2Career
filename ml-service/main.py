@@ -1,9 +1,10 @@
 # main.py
 import os
+import hmac
 import logging
 from dotenv import load_dotenv
 load_dotenv()
-from fastapi import FastAPI, UploadFile, File, Request, Header, HTTPException, Depends
+from fastapi import FastAPI, UploadFile, File, Form, Request, Header, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -18,6 +19,7 @@ from services.question_selector import generate_questions
 from services.answer_scorer import evaluate_answers
 from services.assessment_generator import generate_assessment
 from services.assessment_scorer import score_assessment
+from services.resume_interview import generate_resume_interview
 
 logger = logging.getLogger("ml-service")
 logging.basicConfig(level=logging.INFO)
@@ -91,19 +93,24 @@ INTERNAL_API_KEY = os.getenv("INTERNAL_API_KEY")
 
 
 async def require_internal_key(x_internal_api_key: Optional[str] = Header(default=None)):
-    if not INTERNAL_API_KEY:
-        # Fail loud in any environment where the key isn't configured, rather
-        # than silently running with no protection at all.
-        logger.warning("INTERNAL_API_KEY is not set — refusing request for safety.")
-        raise HTTPException(status_code=503, detail="Service not configured")
-    if x_internal_api_key != INTERNAL_API_KEY:
+    if not INTERNAL_API_KEY or not x_internal_api_key:
+        if not INTERNAL_API_KEY:
+            logger.warning("INTERNAL_API_KEY is not set — refusing request for safety.")
+            raise HTTPException(status_code=503, detail="Service not configured")
+        raise HTTPException(status_code=401, detail="Unauthorized")
+    if not hmac.compare_digest(x_internal_api_key, INTERNAL_API_KEY):
         raise HTTPException(status_code=401, detail="Unauthorized")
 
 # ─── Resume ───────────────────────────────────────────────────────────────────
 @app.post("/analyze", dependencies=[Depends(require_internal_key)])
 @limiter.limit("40/hour")
-async def analyze(request: Request, file: UploadFile = File(...)):
-    return await analyze_resume(file)
+async def analyze(
+    request: Request,
+    file: UploadFile = File(...),
+    target_role: Optional[str] = Form(default=None),
+    job_description: Optional[str] = Form(default=None),
+):
+    return await analyze_resume(file, target_role=target_role, job_description=job_description)
 
 # ─── Mock Interview ───────────────────────────────────────────────────────────
 class GenerateRequest(BaseModel):
@@ -113,6 +120,7 @@ class GenerateRequest(BaseModel):
 class QAPair(BaseModel):
     question: str
     student_answer: str
+    ideal_answer: Optional[str] = None
 
 class EvaluateRequest(BaseModel):
     role: str
@@ -127,6 +135,22 @@ def generate(request: Request, data: GenerateRequest):
 @limiter.limit("40/hour")
 def evaluate(request: Request, data: EvaluateRequest):
     return evaluate_answers(data.role, [r.model_dump() for r in data.responses])
+
+@app.post("/interview/from-resume", dependencies=[Depends(require_internal_key)])
+@limiter.limit("40/hour")
+async def interview_from_resume(
+    request: Request,
+    file: UploadFile = File(...),
+    role: str = Form(default="Software Developer"),
+    difficulty: str = Form(default="medium"),
+    num_questions: int = Form(default=8),
+):
+    return await generate_resume_interview(
+        file,
+        role=role,
+        difficulty=difficulty,
+        num_questions=num_questions,
+    )
 
 # ─── Mock Assessment ──────────────────────────────────────────────────────────
 class AssessmentGenerateRequest(BaseModel):

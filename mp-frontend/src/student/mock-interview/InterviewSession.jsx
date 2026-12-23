@@ -7,7 +7,13 @@ import { evaluateInterview } from "../../services/mockInterviewService";
 const SILENCE_TIMEOUT_MS = 12000;
 
 export default function InterviewSession({
-  role, questions, setResponses, setFeedback, setStep,
+  sessionId,
+  role,
+  difficulty = "medium",
+  questions,
+  setResponses,
+  setFeedback,
+  setStep,
 }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [evaluating, setEvaluating] = useState(false);
@@ -93,15 +99,20 @@ export default function InterviewSession({
     speech.onend = () => setIsSpeaking(false);
     window.speechSynthesis.speak(speech);
     try {
-      const data = await evaluateInterview({ role, responses: allResponses });
+      const data = await evaluateInterview({
+        sessionId,
+        role,
+        difficulty,
+        responses: allResponses,
+      });
       setFeedback(data);
       setStep("feedback");
-    } catch {
-      toast.error("Evaluation failed. Please try again.");
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Evaluation failed. Please try again.");
     } finally {
       setEvaluating(false);
     }
-  }, [role, setFeedback, setStep]);
+  }, [sessionId, role, difficulty, setFeedback, setStep]);
 
   const handleAnswer = useCallback((answerText) => {
     const idx = indexRef.current;

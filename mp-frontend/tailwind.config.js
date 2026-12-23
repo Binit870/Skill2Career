@@ -7,35 +7,34 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        // Display/UI face — carries the brand's personality: headings, nav,
-        // buttons, labels, stat numbers.
-        display: ["'Inter Tight'", "Inter", "sans-serif"],
-        // Body face — used for paragraph copy, form inputs, and dense data
-        // (tables, lists) where Inter Tight's tighter tracking hurts
-        // legibility at small sizes.
-        sans: ["Inter", "'Inter Tight'", "sans-serif"],
+        display: ["'Inter'", "system-ui", "-apple-system", "sans-serif"],
+        sans: ["'Inter'", "system-ui", "-apple-system", "sans-serif"],
       },
       colors: {
-        // Named design tokens for the Skill2Career brand. Deliberately not the
-        // generic bright-emerald SaaS gradient the app previously used —
-        // deeper, more editorial greens paired with a muted gold accent for
-        // achievement/score moments (ATS score, assessment grade, interview
-        // score — the product's actual differentiator).
-        ink: "#0D1512", // primary text, dark surfaces
-        pine: "#0E6B52", // primary brand — buttons, links, active states
-        moss: "#143D30", // deep secondary green — gradients, dark sections, hover
-        gold: "#C99A3B", // accent — scores, achievement, the "current step" marker
-        paper: "#F7F5EF", // warm off-white page background
-        mist: "#E7E4DA", // warm neutral border/divider
+        // ── B1 · Classic Navy & Cream design system for Skill2Career ──
+        navy: "#1E3A5F",        // primary brand — buttons, links, active states
+        midnight: "#0F243D",    // deep navy — dark trust bands, footer, hover
+        cream: "#F4EFE1",       // soft cream highlight tag/band
+        "cream-ink": "#594820", // legible dark-gold text on cream tags
+        tint: "#EAF0F7",        // soft navy-blue pill/badge background
+        muted: "#536275",       // secondary body text
+
+        // Canonical semantic tokens (existing classes automatically adopt B1)
+        ink: "#132030",         // primary readable ink
+        pine: "#1E3A5F",        // primary brand mapped to Classic Navy
+        moss: "#162C49",        // deep hover/secondary navy
+        gold: "#8C6D2E",        // muted classic bronze-gold accent on cream
+        paper: "#FAF8F3",       // warm cream page canvas
+        mist: "#E4E2DA",        // soft warm-neutral 1px border
       },
       boxShadow: {
-        card: "0 1px 2px rgba(13,21,18,0.04), 0 8px 24px -12px rgba(13,21,18,0.12)",
-        "card-hover": "0 4px 8px rgba(13,21,18,0.06), 0 16px 32px -12px rgba(13,21,18,0.18)",
+        card: "0 1px 2px rgba(15,36,61,0.04), 0 4px 12px -4px rgba(15,36,61,0.06)",
+        "card-hover": "0 4px 14px rgba(15,36,61,0.08)",
       },
       borderRadius: {
-        xl2: "1.25rem",
+        xl2: "1rem",
       },
     },
   },
   plugins: [],
-}
+};

@@ -1,18 +1,25 @@
 import { useEffect } from "react";
 
-const SITE_NAME = "Skill2Career";
-const SITE_URL = "https://skill-2-job.vercel.app";
+export const SITE_NAME = "Skill2Career";
+export const SITE_URL = "https://skill-2-job.vercel.app";
 
 /**
- * Drop this at the top of any page component to set that page's
- * <title>, meta description, and canonical URL. Falls back to the
- * defaults already in index.html when a page doesn't use it.
- *
- *   <Seo title="Features" description="..." path="/features" />
+ * Sets document <title>, meta description, canonical URL, Open Graph / Twitter
+ * tags, robots directive, and optional JSON-LD structured data (including
+ * BreadcrumbList) for SEO & AEO (Answer Engine Optimization).
  */
-export default function Seo({ title, description, path = "" }) {
+export default function Seo({
+  title,
+  description,
+  path = "",
+  type = "website",
+  noindex = false,
+  ogImage = `${SITE_URL}/og-image.png`,
+  jsonLd = null,
+  breadcrumbs = null,
+}) {
   useEffect(() => {
-    const fullTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
+    const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} — Turn Your Skills Into Your Next Job`;
     document.title = fullTitle;
 
     const setMeta = (attr, key, value) => {
@@ -31,8 +38,12 @@ export default function Seo({ title, description, path = "" }) {
       setMeta("property", "og:description", description);
       setMeta("name", "twitter:description", description);
     }
+    setMeta("name", "robots", noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large, max-snippet:-1");
+    setMeta("property", "og:type", type);
     setMeta("property", "og:title", fullTitle);
+    setMeta("property", "og:image", ogImage);
     setMeta("name", "twitter:title", fullTitle);
+    setMeta("name", "twitter:image", ogImage);
 
     const canonicalUrl = `${SITE_URL}${path}`;
     setMeta("property", "og:url", canonicalUrl);
@@ -43,7 +54,42 @@ export default function Seo({ title, description, path = "" }) {
       document.head.appendChild(canonical);
     }
     canonical.setAttribute("href", canonicalUrl);
-  }, [title, description, path]);
+
+    // Manage page-specific JSON-LD cleanly
+    const existing = document.querySelectorAll('script[data-seo-jsonld="true"]');
+    existing.forEach((el) => el.remove());
+
+    const scripts = [];
+    if (jsonLd) {
+      scripts.push(Array.isArray(jsonLd) ? jsonLd : [jsonLd]);
+    }
+    if (Array.isArray(breadcrumbs) && breadcrumbs.length > 0) {
+      scripts.push([
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: breadcrumbs.map((crumb, idx) => ({
+            "@type": "ListItem",
+            position: idx + 1,
+            name: crumb.name,
+            item: crumb.url || `${SITE_URL}${crumb.path || ""}`,
+          })),
+        },
+      ]);
+    }
+
+    scripts.flat().forEach((schemaObj) => {
+      const script = document.createElement("script");
+      script.type = "application/ld+json";
+      script.setAttribute("data-seo-jsonld", "true");
+      script.textContent = JSON.stringify(schemaObj);
+      document.head.appendChild(script);
+    });
+
+    return () => {
+      document.querySelectorAll('script[data-seo-jsonld="true"]').forEach((el) => el.remove());
+    };
+  }, [title, description, path, type, noindex, ogImage, jsonLd, breadcrumbs]);
 
   return null;
 }

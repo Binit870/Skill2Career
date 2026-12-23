@@ -2,6 +2,13 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
 import User from "../models/User.js";
+import Application from "../models/Application.js";
+import Job from "../models/Job.js";
+import Resume from "../models/Resume.js";
+import ResumeAnalysis from "../models/ResumeAnalysis.js";
+import AssessmentResult from "../models/AssessmentResult.js";
+import MockInterview from "../models/MockInterview.js";
+import Notification from "../models/Notification.js";
 import sendResetEmail from "../utils/sendResetEmail.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import AppError from "../utils/AppError.js";
@@ -96,7 +103,8 @@ export const forgotPassword = asyncHandler(async (req, res) => {
     throw new AppError("Email is required", 400);
   }
 
-  const user = await User.findOne({ email: email.trim().toLowerCase() });
+  const normalizedEmail = email.trim().toLowerCase();
+  const user = await User.findOne({ email: normalizedEmail });
 
   // Always return the same message to prevent email enumeration
   const genericResponse = {
@@ -116,15 +124,14 @@ export const forgotPassword = asyncHandler(async (req, res) => {
   const resetLink = `${process.env.CLIENT_URL}/reset-password/${resetToken}`;
 
   try {
-    await sendResetEmail(email, resetLink);
+    await sendResetEmail(normalizedEmail, resetLink);
   } catch (err) {
     // Don't leave the user with a dangling reset token if the email failed
-    // to send, and don't leak email-provider errors to the client.
+    // to send, and avoid leaking whether the account exists.
     user.resetPasswordToken = null;
     user.resetPasswordExpire = null;
     await user.save();
     console.error("sendResetEmail failed:", err);
-    throw new AppError("Could not send reset email. Please try again later.", 502);
   }
 
   res.json(genericResponse);
@@ -154,4 +161,62 @@ export const resetPassword = asyncHandler(async (req, res) => {
   await user.save();
 
   res.json({ success: true, message: "Password reset successful" });
+});
+
+// ================== CHANGE PASSWORD ==================
+export const changePassword = asyncHandler(async (req, res) => {
+  const { currentPassword, newPassword } = req.body || {};
+
+  if (!currentPassword || !newPassword) {
+    throw new AppError("Current password and new password are required", 400);
+  }
+  if (typeof newPassword !== "string" || newPassword.length < MIN_PASSWORD_LENGTH) {
+    throw new AppError(`New password must be at least ${MIN_PASSWORD_LENGTH} characters`, 400);
+  }
+
+  const user = await User.findById(req.user._id);
+  if (!user) throw new AppError("User not found", 404);
+
+  const isMatch = await bcrypt.compare(currentPassword, user.password);
+  if (!isMatch) throw new AppError("Current password is incorrect", 401);
+
+  user.password = await bcrypt.hash(newPassword, 10);
+  await user.save();
+
+  res.status(200).json({ success: true, message: "Password updated successfully" });
+});
+
+// ================== DELETE ACCOUNT ==================
+export const deleteAccount = asyncHandler(async (req, res) => {
+  const { password } = req.body || {};
+  if (!password || typeof password !== "string") {
+    throw new AppError("Please confirm your password to delete your account", 400);
+  }
+
+  const user = await User.findById(req.user._id);
+  if (!user) throw new AppError("User not found", 404);
+
+  const isMatch = await bcrypt.compare(password, user.password);
+  if (!isMatch) throw new AppError("Password is incorrect", 401);
+
+  // Clean up user-owned records
+  if (user.role === "recruiter") {
+    const recruiterJobs = await Job.find({ recruiter: user._id }).select("_id").lean();
+    const jobIds = recruiterJobs.map((j) => j._id);
+    if (jobIds.length > 0) {
+      await Application.deleteMany({ job: { $in: jobIds } });
+      await User.updateMany({ savedJobs: { $in: jobIds } }, { $pull: { savedJobs: { $in: jobIds } } });
+      await Job.deleteMany({ _id: { $in: jobIds } });
+    }
+  } else {
+    await Application.deleteMany({ applicant: user._id });
+    await Resume.deleteMany({ userId: user._id });
+    await ResumeAnalysis.deleteMany({ userId: user._id });
+    await AssessmentResult.deleteMany({ user: user._id });
+    await MockInterview.deleteMany({ user: user._id });
+  }
+  await Notification.deleteMany({ user: user._id });
+  await User.findByIdAndDelete(user._id);
+
+  res.status(200).json({ success: true, message: "Account deleted successfully" });
 });

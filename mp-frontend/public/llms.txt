@@ -1,0 +1,17 @@
+# Skill2Career
+
+> Skill2Career is a skill-first hiring and career readiness platform connecting job seekers with employers using ATS resume scoring, AI mock interviews, timed skill assessments, and structured recruiting pipelines.
+
+## Key Pages
+- [Home](https://skill-2-job.vercel.app/): Overview of the Skill2Career platform and featured jobs.
+- [Browse Jobs](https://skill-2-job.vercel.app/jobs): Public searchable job board with filters for Full-Time, Part-Time, Internship, Remote, and Contract roles.
+- [Companies](https://skill-2-job.vercel.app/companies): Directory of employers actively hiring on Skill2Career.
+- [For Employers](https://skill-2-job.vercel.app/employers): Recruiting workflow, pipeline management, and hiring analytics.
+- [Pricing](https://skill-2-job.vercel.app/pricing): Free for job seekers forever, free recruiter starter tier during beta.
+- [Career Guides](https://skill-2-job.vercel.app/resources): Actionable guides on ATS resumes, mock interviews, skill gaps, and recruiting funnels.
+- [FAQ](https://skill-2-job.vercel.app/faq): Answers to common candidate and recruiter questions.
+- [Security & Trust](https://skill-2-job.vercel.app/security): Overview of authentication, server-verified assessments, and data protection.
+
+## Contact
+- Support: support@skill2career.com
+- Full reference: https://skill-2-job.vercel.app/llms-full.txt

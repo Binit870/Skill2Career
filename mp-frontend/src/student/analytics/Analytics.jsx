@@ -1,606 +1,662 @@
-import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useEffect, useState, useContext } from "react";
+import { useLocation, Link } from "react-router-dom";
+import toast from "react-hot-toast";
 import {
-  RadialBarChart, RadialBar, PolarAngleAxis,
-  ResponsiveContainer, BarChart, Bar,
-  XAxis, YAxis, Tooltip, CartesianGrid,
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+  LineChart,
+  Line,
 } from "recharts";
 import {
-  HiOutlineChartBar,
-  HiOutlineSparkles,
-  HiOutlineClipboardList,
-  HiOutlineClock,
-  HiOutlineCalendar,
-  HiOutlineCheckCircle,
-  HiOutlineExclamationCircle,
-  HiOutlineXCircle,
-  HiOutlineTrendingUp,
-  HiOutlineLightningBolt,
-  HiOutlineShieldCheck,
-  HiOutlineBadgeCheck,
-} from "react-icons/hi";
-import { MdOutlineAutoGraph } from "react-icons/md";
+  CheckCircle2,
+  XCircle,
+  AlertCircle,
+  UploadCloud,
+  Sparkles,
+  FileText,
+  Target,
+  TrendingUp,
+  Briefcase,
+  Lightbulb,
+  ExternalLink,
+  Award,
+  Clock,
+  UserCheck,
+} from "lucide-react";
 import API from "../../utils/api";
+import { AuthContext } from "../../context/AuthContext";
+import { applyAnalysisToProfile } from "../../utils/applyAnalysisToProfile";
 
-const auth = () => ({ Authorization: `Bearer ${sessionStorage.getItem("token")}` });
-
-/* ── Custom Tooltip ── */
-const CustomTooltip = ({ active, payload }) => {
-  if (!active || !payload?.length) return null;
-  return (
-    <div style={{
-      background: "#fff",
-      padding: "10px 16px",
-      borderRadius: 10,
-      fontSize: 12,
-      border: "1px solid #CFE7DD",
-      boxShadow: "0 4px 20px rgba(5,150,105,0.10)",
-    }}>
-      <p style={{ color: "#6b6f68", fontWeight: 500, margin: "0 0 4px" }}>
-        {payload[0].payload.skill}
-      </p>
-      <p style={{ color: "#0E6B52", fontWeight: 700, fontSize: 15, margin: 0 }}>
-        {payload[0].value}
-        <span style={{ fontSize: 11, color: "#9a9e96", fontWeight: 500 }}> importance</span>
-      </p>
-    </div>
-  );
+const PRIORITY_BADGE = {
+  high: "bg-red-50 text-red-700 border border-red-200",
+  medium: "bg-cream text-cream-ink border border-mist",
+  low: "bg-tint text-navy border border-navy/15",
 };
 
-/* ── Stat Mini Card ── */
-const StatRow = ({ icon: Icon, label, value, color }) => (
-  <div style={{
-    display: "flex", alignItems: "center", justifyContent: "space-between",
-    padding: "10px 0",
-    borderBottom: "1px solid #E9F2EE",
-  }}>
-    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-      <div style={{
-        width: 32, height: 32, borderRadius: 8,
-        background: "#E9F2EE",
-        display: "flex", alignItems: "center", justifyContent: "center",
-        color: "#0E6B52", flexShrink: 0,
-      }}>
-        <Icon size={16} />
+const scoreTone = (v) => {
+  if (v >= 75) return { text: "text-navy", bar: "bg-navy", label: "Strong", badge: "bg-tint text-navy border-navy/20" };
+  if (v >= 50) return { text: "text-cream-ink", bar: "bg-gold", label: "Fair", badge: "bg-cream text-cream-ink border-mist" };
+  return { text: "text-red-700", bar: "bg-red-600", label: "Needs Work", badge: "bg-red-50 text-red-700 border-red-200" };
+};
+
+function ScoreRing({ value, label, subtitle }) {
+  const pct = Math.max(0, Math.min(100, Math.round(value || 0)));
+  const r = 42;
+  const c = 2 * Math.PI * r;
+  const offset = c * (1 - pct / 100);
+  const stroke = pct >= 75 ? "#1E3A5F" : pct >= 50 ? "#8C6D2E" : "#DC2626";
+  const tone = scoreTone(pct);
+
+  return (
+    <div className="bg-white border border-mist rounded-lg p-6 shadow-card flex items-center gap-5">
+      <div className="relative w-24 h-24 shrink-0">
+        <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
+          <circle cx="50" cy="50" r={r} fill="none" stroke="#E4E2DA" strokeWidth="8" />
+          <circle
+            cx="50"
+            cy="50"
+            r={r}
+            fill="none"
+            stroke={stroke}
+            strokeWidth="8"
+            strokeLinecap="round"
+            strokeDasharray={c}
+            strokeDashoffset={offset}
+            className="transition-all duration-700"
+          />
+        </svg>
+        <div className="absolute inset-0 flex flex-col items-center justify-center">
+          <span className="text-2xl font-bold tabular-nums text-ink leading-none">{pct}%</span>
+        </div>
       </div>
-      <span style={{ fontSize: 13, color: "#6b6f68", fontWeight: 500 }}>{label}</span>
+
+      <div className="min-w-0 space-y-1.5">
+        <span className={`inline-block text-[11px] font-semibold px-2 py-0.5 rounded border ${tone.badge}`}>
+          {tone.label}
+        </span>
+        <h2 className="font-display text-base font-bold text-ink leading-tight">{label}</h2>
+        <p className="text-xs text-muted leading-relaxed">{subtitle}</p>
+      </div>
     </div>
-    <span style={{ fontSize: 13, fontWeight: 700, color }}>{value}</span>
-  </div>
-);
+  );
+}
 
-const Analytics = () => {
-  const location = useLocation();
-  const [data, setData]       = useState(null);
-  const [history, setHistory] = useState([]);
+function normalizeAnalysisPayload(raw) {
+  if (!raw) return null;
+  const d = raw.data || raw;
+  const a = raw.analysis || {};
 
-  const fetchLatest = async () => {
-    try {
-      const res = await API.get("/api/resume/latest", { headers: auth() });
-      setData(res.data.data);
-    } catch (e) { console.error(e); }
+  return {
+    atsScore: d.atsScore ?? a.ats_score ?? 0,
+    placementProbability: d.placementProbability ?? a.placement_probability ?? 0,
+    analysisBasis: d.analysisBasis || a.analysis_basis || "",
+    basisType: d.basisType || a.basis_type || "auto_role",
+    scoreFormula: d.scoreFormula || a.score_formula || "",
+    detectedRole: d.detectedRole || a.detected_role || "",
+    roleConfidence: d.roleConfidence ?? a.role_confidence ?? 0,
+    roleMatches: (d.roleMatches?.length ? d.roleMatches : a.role_matches) || [],
+    matchedSkills: (d.matchedSkills?.length ? d.matchedSkills : a.matched_skills) || [],
+    missingSkills: (d.missingSkills?.length ? d.missingSkills : a.missing_skills) || [],
+    missingSkillsDetail: (d.missingSkillsDetail?.length ? d.missingSkillsDetail : a.missing_skills_detail) || [],
+    scoreBreakdown: Object.keys(d.scoreBreakdown || {}).length ? d.scoreBreakdown : a.score_breakdown || {},
+    sectionChecks: (d.sectionChecks?.length ? d.sectionChecks : a.section_checks) || [],
+    qualityMetrics: Object.keys(d.qualityMetrics || {}).length ? d.qualityMetrics : a.quality_metrics || {},
+    extractedProfile: Object.keys(d.extractedProfile || {}).length ? d.extractedProfile : a.extracted_profile || {},
+    strengths: (d.strengths?.length ? d.strengths : a.strengths) || [],
+    suggestions: (d.suggestions?.length ? d.suggestions : a.suggestions) || [],
+    createdAt: d.createdAt || new Date().toISOString(),
   };
+}
 
-  const fetchHistory = async () => {
+export default function Analytics() {
+  const location = useLocation();
+  const { refreshUser } = useContext(AuthContext);
+  const [data, setData] = useState(null);
+  const [history, setHistory] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [applyingProfile, setApplyingProfile] = useState(false);
+
+  const handleApplyToProfile = async () => {
+    if (!data?.extractedProfile) return;
+    setApplyingProfile(true);
     try {
-      const res = await API.get("/api/resume/history", { headers: auth() });
-      setHistory(res.data.data || []);
-    } catch (e) { console.error(e); }
+      await applyAnalysisToProfile({ extractedProfile: data.extractedProfile });
+      await refreshUser?.();
+      toast.success("Profile updated with extracted resume details!");
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Could not update your profile.");
+    } finally {
+      setApplyingProfile(false);
+    }
   };
 
   useEffect(() => {
-    if (location.state) {
-      const s = location.state;
-      setData({
-        atsScore: s.data?.atsScore ?? s.analysis?.ats_score ?? 0,
-        placementProbability: s.data?.placementProbability ?? s.analysis?.placement_probability ?? 0,
-        missingSkills: s.data?.missingSkills ?? s.analysis?.missing_skills ?? [],
-        missingSkillsDetail: s.analysis?.missing_skills_detail ?? [],
-        createdAt: s.data?.createdAt ?? new Date().toISOString(),
-      });
-    } else {
-      fetchLatest();
-    }
-    fetchHistory();
-  }, []);
+    let active = true;
 
-  /* ── Loading ── */
-  if (!data) return (
-    <div style={{
-      minHeight: "100vh", background: "#ffffff",
-      display: "flex", alignItems: "center", justifyContent: "center",
-      fontFamily: "'Inter', sans-serif",
-    }}>
-      <div style={{ textAlign: "center" }}>
-        <div style={{
-          width: 40, height: 40, margin: "0 auto 16px",
-          border: "3px solid #CFE7DD", borderTopColor: "#0E6B52",
-          borderRadius: "50%", animation: "spin 0.7s linear infinite",
-        }} />
-        <p style={{ color: "#9a9e96", fontWeight: 500, fontSize: 13, letterSpacing: "0.04em" }}>
-          Loading analysis…
-        </p>
+    const load = async () => {
+      try {
+        if (location.state) {
+          if (active) setData(normalizeAnalysisPayload(location.state));
+        } else {
+          const res = await API.get("/api/resume/latest");
+          if (active) setData(normalizeAnalysisPayload(res.data));
+        }
+      } catch (err) {
+        if (err.response?.status === 404) {
+          if (active) setData(null);
+        } else if (active) {
+          setError(err.response?.data?.message || "Could not load your resume analysis.");
+        }
+      }
+
+      try {
+        const histRes = await API.get("/api/resume/history");
+        if (active) setHistory(histRes.data?.data || []);
+      } catch {
+        if (active) setHistory([]);
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    load();
+    return () => {
+      active = false;
+    };
+  }, [location.state]);
+
+  if (loading) {
+    return (
+      <div className="max-w-6xl mx-auto space-y-5 animate-pulse">
+        <div className="bg-white border border-mist rounded-lg h-24" />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="bg-white border border-mist rounded-lg h-36" />
+          <div className="bg-white border border-mist rounded-lg h-36" />
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div className="bg-white border border-mist rounded-lg h-72" />
+          <div className="bg-white border border-mist rounded-lg h-72" />
+        </div>
       </div>
-    </div>
-  );
+    );
+  }
 
-  /* ── Derived values ── */
-  const ats  = Math.round(data.atsScore || 0);
-  const prob = Math.round(data.placementProbability || 0);
-  const missingSkillsDetail = data.missingSkillsDetail || [];
-  const missingSkillsData   = (data.missingSkills || []).map(skill => {
-    const detail = missingSkillsDetail.find(d => d.skill === skill);
-    return { skill, value: detail?.importance || 60 };
-  });
+  if (error) {
+    return (
+      <div className="max-w-lg mx-auto bg-white border border-mist rounded-lg p-8 text-center space-y-3">
+        <AlertCircle className="w-7 h-7 text-red-600 mx-auto" />
+        <h1 className="text-lg font-bold text-ink">Unable to load analysis</h1>
+        <p className="text-sm text-muted">{error}</p>
+        <Link
+          to="/student/resume"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-navy text-white text-sm font-medium"
+        >
+          <UploadCloud className="w-4 h-4" /> Go to Resume Center
+        </Link>
+      </div>
+    );
+  }
 
-  const scoreColor  = (v) => v >= 70 ? "#0E6B52" : v >= 40 ? "#C99A3B" : "#dc2626";
-  const scoreBg     = (v) => v >= 70 ? "#E9F2EE" : v >= 40 ? "#FBF3E1" : "#fef2f2";
-  const scoreBorder = (v) => v >= 70 ? "#BBDACE" : v >= 40 ? "#E9D4A3" : "#fecaca";
-  const scoreGrad   = (v) =>
-    v >= 70 ? "linear-gradient(90deg,#6FA98D,#0E6B52)" :
-    v >= 40 ? "linear-gradient(90deg,#D9B65C,#C99A3B)" :
-              "linear-gradient(90deg,#fca5a5,#dc2626)";
-  const scoreLabel  = (v, type) => {
-    if (type === "ats")  return v >= 70 ? "Excellent Match"    : v >= 40 ? "Needs Improvement" : "Low — Revamp Needed";
-    if (type === "prob") return v >= 70 ? "High Probability"   : v >= 40 ? "Moderate Chance"   : "Low — Upskill Required";
-  };
-  const ScoreIcon = ({ v }) => {
-    if (v >= 70) return <HiOutlineCheckCircle size={15} />;
-    if (v >= 40) return <HiOutlineExclamationCircle size={15} />;
-    return <HiOutlineXCircle size={15} />;
-  };
-  const scoreTag = (v) => v >= 70 ? "STRONG" : v >= 40 ? "AVERAGE" : "WEAK";
+  if (!data) {
+    return (
+      <div className="max-w-xl mx-auto bg-white border border-mist rounded-lg p-10 text-center space-y-4 shadow-card">
+        <div className="w-12 h-12 rounded-lg bg-tint text-navy flex items-center justify-center mx-auto">
+          <FileText className="w-6 h-6" />
+        </div>
+        <h1 className="font-display text-2xl font-bold text-ink">No resume analysis yet</h1>
+        <p className="text-sm text-muted leading-relaxed">
+          Upload a text-based PDF resume to get a full ML-powered ATS audit, semantic role matching across 7 career tracks, skill-gap priorities, and actionable improvements.
+        </p>
+        <div className="flex flex-wrap gap-2.5 justify-center pt-2">
+          <Link
+            to="/student/resume"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-navy text-white text-sm font-semibold hover:bg-midnight transition-colors"
+          >
+            <UploadCloud className="w-4 h-4" /> Upload &amp; Analyze Resume
+          </Link>
+          <Link
+            to="/student/resume-builder"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md border border-mist text-ink text-sm font-medium hover:bg-paper transition-colors"
+          >
+            Build a Resume
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const breakdownEntries = [
+    { label: "Keyword & Skill Coverage", value: data.scoreBreakdown?.keyword_match ?? 0 },
+    { label: "Semantic Role Fit (ML)", value: data.scoreBreakdown?.semantic_fit ?? 0 },
+    { label: "Section Completeness", value: data.scoreBreakdown?.completeness ?? 0 },
+    { label: "Impact & Action Verbs", value: data.scoreBreakdown?.impact ?? 0 },
+    { label: "ATS Formatting & Length", value: data.scoreBreakdown?.formatting ?? 0 },
+  ];
+
+  const missingBarData = (data.missingSkillsDetail?.length
+    ? data.missingSkillsDetail
+    : (data.missingSkills || []).map((skill) => ({ skill, importance: 65, priority: "medium" }))
+  ).map((m) => ({
+    skill: m.skill,
+    importance: m.importance || 65,
+    priority: m.priority || "medium",
+    category: m.category || "Skill",
+  }));
+
+  const roleChartData = (data.roleMatches || []).slice(0, 6).map((r) => ({
+    role: r.role.replace(" Developer", "").replace(" Engineer", ""),
+    fullRole: r.role,
+    match: Math.round(r.match_percent || 0),
+  }));
+
+  const trendData = [...history]
+    .reverse()
+    .map((item, idx) => ({
+      scan: `#${idx + 1}`,
+      date: new Date(item.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" }),
+      ats: Math.round(item.atsScore || 0),
+      placement: Math.round(item.placementProbability || 0),
+    }));
+
+  const qm = data.qualityMetrics || {};
 
   return (
-    <>
-      <style>{`
-
-        @keyframes spin     { to { transform: rotate(360deg); } }
-        @keyframes fadeUp   { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
-        @keyframes fadeIn   { from { opacity:0; } to { opacity:1; } }
-        @keyframes barGrow  { from { transform:scaleX(0); } to { transform:scaleX(1); } }
-        @keyframes numPop   { from { opacity:0; transform:scale(0.85) translateY(6px); } to { opacity:1; transform:scale(1) translateY(0); } }
-
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-        .an-root {
-          font-family: 'Inter', sans-serif;
-          background: #F7F5EF;
-          min-height: 100vh;
-          padding: clamp(20px, 4vw, 44px);
-          color: #0D1512;
-        }
-
-        /* ─ Card ─ */
-        .card {
-          background: #ffffff;
-          border-radius: 16px;
-          border: 1px solid #E7E4DA;
-          box-shadow: 0 1px 4px rgba(0,0,0,0.04), 0 2px 12px rgba(0,0,0,0.03);
-          overflow: hidden;
-          position: relative;
-          animation: fadeUp 0.4s cubic-bezier(0.22,1,0.36,1) both;
-          transition: box-shadow 0.2s, border-color 0.2s, transform 0.2s;
-        }
-        .card:hover {
-          box-shadow: 0 4px 20px rgba(5,150,105,0.1), 0 1px 6px rgba(0,0,0,0.05);
-          border-color: #6FA98D;
-          transform: translateY(-2px);
-        }
-
-        /* ─ Card top accent bar ─ */
-        .card-accent {
-          height: 3px;
-          background: linear-gradient(90deg, #3FA37F 0%, #0E6B52 100%);
-          width: 100%;
-        }
-
-        /* ─ Card inner padding ─ */
-        .card-body { padding: clamp(20px, 3vw, 28px); }
-
-        /* ─ Section label ─ */
-        .label {
-          display: flex; align-items: center; gap: 7px;
-          font-size: 11px; font-weight: 600;
-          letter-spacing: 0.12em; text-transform: uppercase;
-          color: #0E6B52; margin-bottom: 18px;
-        }
-        .label-icon {
-          width: 26px; height: 26px; border-radius: 6px;
-          background: #E9F2EE;
-          display: flex; align-items: center; justify-content: center;
-          color: #0E6B52; flex-shrink: 0;
-        }
-
-        /* ─ Score number ─ */
-        .score-num {
-          font-family: 'Inter Tight', sans-serif;
-          line-height: 1;
-          font-weight: 700;
-          animation: numPop 0.55s cubic-bezier(0.34,1.56,0.64,1) 0.15s both;
-        }
-
-        /* ─ Score tag badge ─ */
-        .score-badge {
-          display: inline-flex; align-items: center; gap: 5px;
-          font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
-          text-transform: uppercase; padding: 4px 10px; border-radius: 6px;
-          border: 1px solid;
-        }
-
-        /* ─ Progress ─ */
-        .prog-track {
-          height: 7px; border-radius: 99px;
-          background: #F1EFE7; overflow: hidden;
-          border: 1px solid #E7E4DA;
-        }
-        .prog-fill {
-          height: 100%; border-radius: 99px;
-          transform-origin: left;
-          animation: barGrow 1s cubic-bezier(0.34,1.56,0.64,1) 0.3s both;
-        }
-
-        /* ─ Status chip ─ */
-        .status-chip {
-          display: inline-flex; align-items: center; gap: 6px;
-          font-size: 12px; font-weight: 500;
-          padding: 6px 13px; border-radius: 8px; border: 1px solid;
-        }
-
-        /* ─ Divider ─ */
-        .divider {
-          height: 1px; background: #E9F2EE; margin: 16px 0;
-        }
-
-        /* ─ History row ─ */
-        .hist-row {
-          display: flex; justify-content: space-between; align-items: center;
-          padding: 13px 16px; border-radius: 12px;
-          border: 1px solid #E9F2EE; gap: 12px; flex-wrap: wrap;
-          transition: background 0.15s, border-color 0.15s, transform 0.15s;
-          cursor: default;
-          animation: fadeIn 0.4s ease both;
-        }
-        .hist-row:hover {
-          background: #E9F2EE;
-          border-color: #6FA98D;
-          transform: translateX(3px);
-        }
-
-        /* ─ Pill ─ */
-        .pill {
-          display: inline-flex; align-items: center; gap: 4px;
-          font-size: 11px; font-weight: 600;
-          padding: 4px 10px; border-radius: 6px; border: 1px solid;
-        }
-
-        /* ─ Grid ─ */
-        .score-grid {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 16px;
-        }
-        @media (max-width: 620px) {
-          .score-grid { grid-template-columns: 1fr; }
-        }
-
-        /* Recharts */
-        .recharts-cartesian-grid-horizontal line { stroke: #E9F2EE; }
-        .recharts-cartesian-grid-vertical   line { stroke: transparent; }
-        .recharts-text { font-family: 'Inter', sans-serif !important; }
-      `}</style>
-
-      <div className="an-root">
-
-        {/* ── Header ── */}
-        <header style={{
-          display: "flex", alignItems: "flex-start", justifyContent: "space-between",
-          flexWrap: "wrap", gap: 16,
-          marginBottom: "clamp(20px, 3vw, 36px)",
-          animation: "fadeUp 0.3s ease both",
-        }}>
-          <div>
-            {/* Eyebrow */}
-            <div style={{
-              display: "inline-flex", alignItems: "center", gap: 6,
-              background: "#E9F2EE", border: "1px solid #BBDACE",
-              borderRadius: 6, padding: "4px 10px", marginBottom: 12,
-            }}>
-              <MdOutlineAutoGraph size={13} color="#0E6B52" />
-              <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "#0E6B52" }}>
-                Resume Intelligence
+    <div className="max-w-6xl mx-auto space-y-5">
+      {/* Header */}
+      <div className="bg-white border border-mist rounded-lg shadow-card px-5 sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-widest text-navy mb-1">
+            ML Resume Analytics
+          </p>
+          <h1 className="font-display text-2xl font-bold text-ink">
+            Resume Analysis Report
+          </h1>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted mt-1.5">
+            {data.detectedRole && (
+              <span className="inline-flex items-center gap-1.5 font-medium text-ink">
+                <Target className="w-3.5 h-3.5 text-navy" />
+                Best fit: <strong className="text-navy">{data.detectedRole}</strong>
+                {data.roleConfidence ? ` (${Math.round(data.roleConfidence)}%)` : ""}
               </span>
-            </div>
-
-            <h1 style={{
-              fontFamily: "'Inter Tight', sans-serif",
-              fontSize: "clamp(24px, 4.5vw, 36px)",
-              fontWeight: 700,
-              color: "#0D1512",
-              letterSpacing: "-0.02em",
-              lineHeight: 1.15,
-            }}>
-              Analytics Dashboard
-            </h1>
-            <p style={{ fontSize: 13, color: "#9a9e96", marginTop: 6, fontWeight: 400 }}>
-              Resume score breakdown &amp; hiring insights
-            </p>
-          </div>
-
-          {/* Date badge */}
-          <div style={{
-            display: "flex", alignItems: "center", gap: 8,
-            background: "#fff", border: "1px solid #E7E4DA",
-            borderRadius: 10, padding: "10px 16px",
-            boxShadow: "0 1px 4px rgba(0,0,0,0.04)",
-            alignSelf: "flex-start",
-          }}>
-            <HiOutlineCalendar size={15} color="#0E6B52" />
-            <span style={{ fontSize: 12, fontWeight: 600, color: "#2B322D" }}>
-              {new Date(data.createdAt).toLocaleDateString("en-IN", {
-                day: "numeric", month: "long", year: "numeric",
-              })}
+            )}
+            <span className="inline-flex items-center gap-1">
+              <Clock className="w-3.5 h-3.5" />
+              Scanned {new Date(data.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
             </span>
           </div>
-        </header>
+        </div>
+        <div className="flex flex-wrap gap-2 shrink-0">
+          <Link
+            to="/student/resume"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-navy text-white text-sm font-medium hover:bg-midnight transition-colors"
+          >
+            <UploadCloud className="w-4 h-4" /> Scan New PDF
+          </Link>
+          <Link
+            to="/student/resume-builder"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md border border-mist text-ink text-sm font-medium hover:bg-paper transition-colors"
+          >
+            Edit Resume
+          </Link>
+        </div>
+      </div>
 
-        {/* ── Score Cards ── */}
-        <div className="score-grid" style={{ marginBottom: 16 }}>
-
-          {/* ATS Score */}
-          <div className="card" style={{ animationDelay: "0.05s" }}>
-            <div className="card-accent" />
-            <div className="card-body">
-
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
-                <div className="label" style={{ marginBottom: 0 }}>
-                  <span className="label-icon"><HiOutlineShieldCheck size={14} /></span>
-                  ATS Score
-                </div>
-                <span className="score-badge" style={{
-                  background: scoreBg(ats), color: scoreColor(ats), borderColor: scoreBorder(ats),
-                }}>
-                  <ScoreIcon v={ats} />
-                  {scoreTag(ats)}
-                </span>
-              </div>
-
-              {/* Big number */}
-              <div style={{ display: "flex", alignItems: "flex-end", gap: 6, marginBottom: 18 }}>
-                <span className="score-num" style={{
-                  fontSize: "clamp(54px, 10vw, 76px)",
-                  color: scoreColor(ats),
-                }}>
-                  {ats}
-                </span>
-                <span style={{ fontSize: 20, color: "#D6D3C7", fontWeight: 500, paddingBottom: 10 }}>/100</span>
-              </div>
-
-              {/* Progress */}
-              <div className="prog-track" style={{ marginBottom: 18 }}>
-                <div className="prog-fill" style={{ width: `${ats}%`, background: scoreGrad(ats) }} />
-              </div>
-
-              {/* Status */}
-              <span className="status-chip" style={{
-                background: scoreBg(ats), color: scoreColor(ats), borderColor: scoreBorder(ats),
-              }}>
-                <ScoreIcon v={ats} />
-                {scoreLabel(ats, "ats")}
+      {/* Scored Against Basis Banner */}
+      {(data.analysisBasis || data.scoreFormula) && (
+        <div className="bg-tint/60 border border-navy/20 rounded-lg px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-navy">
+                Scored Against
               </span>
-
-              <div className="divider" />
-
-              {/* Mini stats */}
-              <StatRow icon={HiOutlineLightningBolt} label="Keyword Match" value={`${ats}%`} color={scoreColor(ats)} />
-              <StatRow icon={HiOutlineBadgeCheck}    label="Format Score"  value={ats >= 50 ? "Good" : "Weak"} color={ats >= 50 ? "#0E6B52" : "#dc2626"} />
+              <span className="px-2.5 py-0.5 rounded bg-navy text-white text-xs font-semibold">
+                {data.analysisBasis || `Auto-detected Role: ${data.detectedRole}`}
+              </span>
             </div>
+            {data.scoreFormula && (
+              <p className="text-xs text-muted">
+                <strong>Formula:</strong> {data.scoreFormula}
+              </p>
+            )}
           </div>
+          <Link
+            to="/student/resume"
+            className="text-xs font-semibold text-navy hover:underline shrink-0"
+          >
+            Change target role / paste JD →
+          </Link>
+        </div>
+      )}
 
-          {/* Placement Probability */}
-          <div className="card" style={{ animationDelay: "0.1s" }}>
-            <div className="card-accent" />
-            <div className="card-body">
+      {/* Primary Score Rings */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <ScoreRing
+          value={data.atsScore}
+          label="ATS Compatibility Score"
+          subtitle="Blends trained ML model prediction, keyword coverage, formatting, completeness, and impact."
+        />
+        <ScoreRing
+          value={data.placementProbability}
+          label="Placement Readiness"
+          subtitle="Combines ML placement probability with semantic role fit, sections, and quantified impact."
+        />
+      </div>
 
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
-                <div className="label" style={{ marginBottom: 0 }}>
-                  <span className="label-icon"><HiOutlineTrendingUp size={14} /></span>
-                  Placement Probability
+      {/* Quick Resume Quality Metrics Strip */}
+      {Object.keys(qm).length > 0 && (
+        <div className="bg-white border border-mist rounded-lg shadow-card grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-mist overflow-hidden">
+          <MetricCell label="Word Count" value={qm.word_count ?? "—"} sub={`~${qm.estimated_pages || 1} page(s)`} />
+          <MetricCell label="Action Verbs" value={qm.action_verb_count ?? 0} sub="Unique strong verbs" />
+          <MetricCell label="Quantified Metrics" value={qm.quantified_metrics ?? 0} sub="Numbers, %, users, ₹/$" />
+          <MetricCell
+            label="Detected Profiles"
+            value={[qm.has_linkedin && "LinkedIn", qm.has_github && "GitHub", qm.has_portfolio && "Portfolio"].filter(Boolean).length}
+            sub={[qm.has_linkedin && "LinkedIn", qm.has_github && "GitHub", qm.has_portfolio && "Portfolio"].filter(Boolean).join(", ") || "None linked yet"}
+          />
+        </div>
+      )}
+
+      {/* Extracted Profile Data (1-Click Sync) */}
+      {data.extractedProfile &&
+        (data.extractedProfile.name ||
+          data.extractedProfile.phone ||
+          data.extractedProfile.college ||
+          data.extractedProfile.branch ||
+          data.extractedProfile.cgpa ||
+          data.extractedProfile.graduationYear ||
+          data.extractedProfile.skills?.length > 0) && (
+          <div className="bg-white border border-mist rounded-lg shadow-card p-5 sm:p-6 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <UserCheck className="w-4 h-4 text-navy" />
+                <div>
+                  <h2 className="font-display text-base font-bold text-ink">Extracted Profile Details</h2>
+                  <p className="text-xs text-muted">Fetched directly from your uploaded resume PDF.</p>
                 </div>
-                <span className="score-badge" style={{
-                  background: scoreBg(prob), color: scoreColor(prob), borderColor: scoreBorder(prob),
-                }}>
-                  <ScoreIcon v={prob} />
-                  {scoreTag(prob)}
-                </span>
               </div>
-
-              {/* Radial chart */}
-              <div style={{ animation: "fadeIn 0.5s ease 0.2s both" }}>
-                <ResponsiveContainer width="100%" height={140}>
-                  <RadialBarChart
-                    innerRadius="68%" outerRadius="94%"
-                    data={[{ value: prob }]}
-                    startAngle={180} endAngle={0}
-                  >
-                    <PolarAngleAxis type="number" domain={[0, 100]} angleAxisId={0} tick={false} />
-                    <RadialBar
-                      background={{ fill: "#F1EFE7" }}
-                      dataKey="value"
-                      cornerRadius={8}
-                      fill={scoreColor(prob)}
-                    />
-                  </RadialBarChart>
-                </ResponsiveContainer>
-              </div>
-
-              <div style={{ textAlign: "center", marginTop: -6, marginBottom: 16 }}>
-                <span className="score-num" style={{ fontSize: "clamp(32px, 6vw, 46px)", color: scoreColor(prob) }}>
-                  {prob}
-                </span>
-                <span style={{ fontSize: 18, color: "#D6D3C7", fontWeight: 500 }}>%</span>
-              </div>
-
-              <span className="status-chip" style={{
-                background: scoreBg(prob), color: scoreColor(prob), borderColor: scoreBorder(prob),
-              }}>
-                <ScoreIcon v={prob} />
-                {scoreLabel(prob, "prob")}
-              </span>
-
-              <div className="divider" />
-              <StatRow icon={HiOutlineChartBar}  label="Market Fit"       value={prob >= 70 ? "Strong" : prob >= 40 ? "Moderate" : "Low"}  color={scoreColor(prob)} />
-              <StatRow icon={HiOutlineSparkles}  label="Role Alignment"   value={`${prob}%`} color={scoreColor(prob)} />
+              <button
+                type="button"
+                onClick={handleApplyToProfile}
+                disabled={applyingProfile}
+                className="px-4 py-2 rounded-md bg-navy text-white text-xs font-semibold hover:bg-midnight transition-colors disabled:opacity-60 shrink-0"
+              >
+                {applyingProfile ? "Saving…" : "Save to My Profile"}
+              </button>
             </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
+              {[
+                ["Name", data.extractedProfile.name],
+                ["Phone", data.extractedProfile.phone],
+                ["College", data.extractedProfile.college],
+                ["Branch", data.extractedProfile.branch],
+                ["Grad Year", data.extractedProfile.graduationYear],
+                ["CGPA", data.extractedProfile.cgpa],
+              ].map(([label, val]) => (
+                <div key={label} className="bg-paper border border-mist rounded-md p-2.5">
+                  <p className="text-muted font-medium">{label}</p>
+                  <p className="text-ink font-semibold mt-0.5 truncate">{val || "Not found"}</p>
+                </div>
+              ))}
+            </div>
+
+            {data.extractedProfile.skills?.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {data.extractedProfile.skills.slice(0, 20).map((sk) => (
+                  <span key={sk} className="px-2 py-0.5 rounded bg-cream text-cream-ink text-xs font-medium">
+                    {sk}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+      {/* Breakdown + Semantic Role Match */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-6 bg-white border border-mist rounded-lg shadow-card p-5 sm:p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-navy" />
+            <h2 className="font-display text-base font-bold text-ink">Score Breakdown</h2>
+          </div>
+          <div className="space-y-3.5">
+            {breakdownEntries.map((item) => {
+              const tone = scoreTone(item.value);
+              return (
+                <div key={item.label} className="space-y-1">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-medium text-ink">{item.label}</span>
+                    <span className={`font-bold tabular-nums ${tone.text}`}>{item.value}%</span>
+                  </div>
+                  <div className="h-2 rounded-full bg-paper border border-mist/60 overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${tone.bar} transition-all duration-500`}
+                      style={{ width: `${Math.max(2, item.value)}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 
-        {/* ── Missing Skills ── */}
-        <div className="card" style={{ marginBottom: 16, animationDelay: "0.15s" }}>
-          <div className="card-accent" />
-          <div className="card-body">
-
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 22, flexWrap: "wrap", gap: 10 }}>
-              <div className="label" style={{ marginBottom: 0 }}>
-                <span className="label-icon"><HiOutlineClipboardList size={14} /></span>
-                Missing Skills
-              </div>
-              {missingSkillsData.length > 0 && (
-                <span style={{
-                  display: "inline-flex", alignItems: "center", gap: 5,
-                  fontSize: 11, fontWeight: 700, color: "#b45309",
-                  background: "#FBF3E1", padding: "5px 12px", borderRadius: 6,
-                  border: "1px solid #E9D4A3",
-                }}>
-                  <HiOutlineExclamationCircle size={13} />
-                  {missingSkillsData.length} gap{missingSkillsData.length !== 1 ? "s" : ""} detected
-                </span>
-              )}
+        <div className="lg:col-span-6 bg-white border border-mist rounded-lg shadow-card p-5 sm:p-6 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Briefcase className="w-4 h-4 text-navy" />
+              <h2 className="font-display text-base font-bold text-ink">Semantic Role Fit (ML)</h2>
             </div>
+            <span className="text-xs text-muted">all-MiniLM-L6-v2</span>
+          </div>
 
-            {missingSkillsData.length === 0 ? (
-              <div style={{
-                display: "flex", flexDirection: "column", alignItems: "center",
-                padding: "32px 16px", gap: 10,
-                background: "#F7F5EF", borderRadius: 12,
-                border: "1px dashed #CFE7DD",
-              }}>
-                <HiOutlineCheckCircle size={36} color="#0E6B52" />
-                <p style={{ color: "#0D1512", fontWeight: 700, fontSize: 14 }}>All skills covered</p>
-                <p style={{ color: "#9a9e96", fontSize: 12 }}>Your resume matches all key requirements</p>
-              </div>
-            ) : (
-              <ResponsiveContainer width="100%" height={Math.max(200, missingSkillsData.length * 44 + 60)}>
-                <BarChart data={missingSkillsData} margin={{ top: 4, right: 8, left: -24, bottom: 4 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                  <XAxis
-                    dataKey="skill"
-                    tick={{ fontSize: 11, fontFamily: "'Inter', sans-serif", fill: "#6b6f68", fontWeight: 600 }}
-                    axisLine={false} tickLine={false}
+          {roleChartData.length > 0 ? (
+            <div className="h-56 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={roleChartData} layout="vertical" margin={{ left: 12, right: 18, top: 4, bottom: 4 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E4E2DA" horizontal={false} />
+                  <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 11, fill: "#536275" }} />
+                  <YAxis type="category" dataKey="role" width={112} tick={{ fontSize: 11, fill: "#132030" }} />
+                  <Tooltip
+                    formatter={(val) => [`${val}% match`, "Role Fit"]}
+                    contentStyle={{ borderRadius: 8, border: "1px solid #E4E2DA", fontSize: 12 }}
                   />
-                  <YAxis hide />
-                  <Tooltip content={<CustomTooltip />} cursor={{ fill: "rgba(5,150,105,0.04)", radius: 6 }} />
-                  <Bar dataKey="value" fill="#0E6B52" radius={[6, 6, 0, 0]} maxBarSize={52} />
+                  <Bar dataKey="match" fill="#1E3A5F" radius={[0, 4, 4, 0]} barSize={16} />
                 </BarChart>
               </ResponsiveContainer>
-            )}
+            </div>
+          ) : (
+            <p className="text-sm text-muted py-12 text-center">
+              Re-scan your resume to generate semantic role matches across 7 tracks.
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* Matched vs Missing Skills */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-5 bg-white border border-mist rounded-lg shadow-card p-5 sm:p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-base font-bold text-ink">Detected Skills</h2>
+            <span className="text-xs font-semibold px-2 py-0.5 rounded bg-tint text-navy">
+              {data.matchedSkills.length} found
+            </span>
           </div>
+          {data.matchedSkills.length > 0 ? (
+            <div className="flex flex-wrap gap-2">
+              {data.matchedSkills.map((m) => {
+                const label = typeof m === "string" ? m : m.skill;
+                return (
+                  <span
+                    key={label}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-tint text-navy text-xs font-medium capitalize"
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5" /> {label}
+                  </span>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="text-xs text-muted">
+              No target-role skills detected yet. Re-scan after adding a clear Technical Skills section.
+            </p>
+          )}
         </div>
 
-        {/* ── History ── */}
-        <div className="card" style={{ animationDelay: "0.2s" }}>
-          <div className="card-accent" />
-          <div className="card-body">
+        <div className="lg:col-span-7 bg-white border border-mist rounded-lg shadow-card p-5 sm:p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-base font-bold text-ink">Missing Skills (By Importance)</h2>
+            <span className="text-xs font-semibold px-2 py-0.5 rounded bg-cream text-cream-ink">
+              {missingBarData.length} gaps
+            </span>
+          </div>
 
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20, flexWrap: "wrap", gap: 10 }}>
-              <div className="label" style={{ marginBottom: 0 }}>
-                <span className="label-icon"><HiOutlineClock size={14} /></span>
-                Analysis History
-              </div>
-              {history.length > 0 && (
-                <span style={{
-                  display: "inline-flex", alignItems: "center", gap: 5,
-                  fontSize: 11, fontWeight: 700, color: "#0E6B52",
-                  background: "#E9F2EE", padding: "5px 12px", borderRadius: 6,
-                  border: "1px solid #BBDACE",
-                }}>
-                  <HiOutlineChartBar size={12} />
-                  {history.length} scan{history.length !== 1 ? "s" : ""}
-                </span>
-              )}
+          {missingBarData.length > 0 ? (
+            <div className="space-y-2.5">
+              {missingBarData.slice(0, 7).map((m) => (
+                <div key={m.skill} className="flex items-center justify-between gap-3 py-1.5 border-b border-mist/70 last:border-0">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-semibold text-ink capitalize">{m.skill}</span>
+                      <span className={`text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded ${PRIORITY_BADGE[m.priority] || PRIORITY_BADGE.medium}`}>
+                        {m.priority}
+                      </span>
+                    </div>
+                    <div className="h-1.5 rounded-full bg-paper mt-1.5 overflow-hidden max-w-xs">
+                      <div className="h-full bg-navy rounded-full" style={{ width: `${m.importance}%` }} />
+                    </div>
+                  </div>
+                  <a
+                    href={`https://www.coursera.org/search?query=${encodeURIComponent(m.skill)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-navy hover:underline shrink-0"
+                  >
+                    Learn <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-navy font-medium py-4">
+              Great coverage — no major missing skills for this track!
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* Section Checklist + Action Plan */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-5 bg-white border border-mist rounded-lg shadow-card p-5 sm:p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <Award className="w-4 h-4 text-navy" />
+            <h2 className="font-display text-base font-bold text-ink">Section Audit</h2>
+          </div>
+
+          {data.sectionChecks.length > 0 ? (
+            <ul className="divide-y divide-mist">
+              {data.sectionChecks.map((sec) => (
+                <li key={sec.key || sec.label} className="py-2.5 flex items-start gap-2.5">
+                  {sec.present ? (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+                  ) : (
+                    <XCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                  )}
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-ink">{sec.label}</p>
+                    <p className="text-xs text-muted mt-0.5">{sec.detail}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-xs text-muted">Upload a new PDF scan to inspect section-by-section completeness.</p>
+          )}
+        </div>
+
+        <div className="lg:col-span-7 bg-white border border-mist rounded-lg shadow-card p-5 sm:p-6 space-y-5">
+          {data.strengths.length > 0 && (
+            <div className="space-y-2.5">
+              <h2 className="font-display text-base font-bold text-ink">What’s already strong</h2>
+              <ul className="space-y-1.5">
+                {data.strengths.map((s) => (
+                  <li key={s} className="flex items-start gap-2 text-sm text-ink/85">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+                    <span>{s}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="space-y-3 pt-2 border-t border-mist first:border-0 first:pt-0">
+            <div className="flex items-center gap-2">
+              <Lightbulb className="w-4 h-4 text-gold" />
+              <h2 className="font-display text-base font-bold text-ink">Prioritized Improvements</h2>
             </div>
 
-            {history.length === 0 ? (
-              <div style={{
-                textAlign: "center", padding: "28px 16px",
-                background: "#F7F5EF", borderRadius: 12,
-                border: "1px dashed #E7E4DA",
-              }}>
-                <HiOutlineClipboardList size={32} color="#D6D3C7" style={{ margin: "0 auto 10px", display: "block" }} />
-                <p style={{ color: "#9a9e96", fontSize: 13, fontWeight: 500 }}>No previous analyses found</p>
+            {data.suggestions.length > 0 ? (
+              <div className="space-y-2.5">
+                {data.suggestions.map((s, idx) => (
+                  <div key={idx} className="bg-paper border border-mist rounded-md p-3.5 flex items-start gap-3">
+                    <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded shrink-0 mt-0.5 ${PRIORITY_BADGE[s.priority] || PRIORITY_BADGE.medium}`}>
+                      {s.priority}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-navy uppercase tracking-wider mb-0.5">
+                        {s.category}
+                      </p>
+                      <p className="text-sm text-ink leading-relaxed">{s.tip}</p>
+                    </div>
+                  </div>
+                ))}
               </div>
             ) : (
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                {history.map((h, i) => {
-                  const hAts  = Math.round(h.atsScore);
-                  const hProb = Math.round(h.placementProbability);
-                  return (
-                    <div key={i} className="hist-row" style={{ animationDelay: `${0.05 * i}s` }}>
-                      {/* Left */}
-                      <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
-                        <div style={{
-                          width: 36, height: 36, borderRadius: 10, flexShrink: 0,
-                          background: "#E9F2EE", border: "1px solid #BBDACE",
-                          display: "flex", alignItems: "center", justifyContent: "center",
-                          fontFamily: "'Inter Tight', sans-serif", fontSize: 14, fontWeight: 700, color: "#0E6B52",
-                        }}>
-                          {history.length - i}
-                        </div>
-                        <div>
-                          <p style={{ fontWeight: 600, color: "#0D1512", fontSize: 13 }}>
-                            Analysis #{history.length - i}
-                          </p>
-                          <div style={{ display: "flex", alignItems: "center", gap: 5, marginTop: 2 }}>
-                            <HiOutlineCalendar size={11} color="#9a9e96" />
-                            <p style={{ fontSize: 11, color: "#9a9e96", fontWeight: 400 }}>
-                              {new Date(h.createdAt).toLocaleString("en-IN", {
-                                day: "numeric", month: "short", year: "numeric",
-                                hour: "2-digit", minute: "2-digit",
-                              })}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Right pills */}
-                      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-                        <span className="pill" style={{
-                          background: hAts >= 70 ? "#E9F2EE" : "#FBF3E1",
-                          color:      hAts >= 70 ? "#065f46" : "#92400e",
-                          borderColor: hAts >= 70 ? "#BBDACE" : "#E9D4A3",
-                        }}>
-                          <HiOutlineShieldCheck size={11} />
-                          ATS {hAts}
-                        </span>
-                        <span className="pill" style={{
-                          background: "#eff6ff", color: "#1d4ed8", borderColor: "#bfdbfe",
-                        }}>
-                          <HiOutlineTrendingUp size={11} />
-                          {hProb}% placed
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+              <p className="text-sm text-muted">Upload a fresh resume scan to get tailored recommendations.</p>
             )}
-
           </div>
         </div>
-
       </div>
-    </>
-  );
-};
 
-export default Analytics;
+      {/* Historical Progress Chart */}
+      {trendData.length > 1 && (
+        <div className="bg-white border border-mist rounded-lg shadow-card p-5 sm:p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <TrendingUp className="w-4 h-4 text-navy" />
+              <h2 className="font-display text-base font-bold text-ink">Progress Across Scans</h2>
+            </div>
+            <span className="text-xs text-muted">{trendData.length} scans saved</span>
+          </div>
+          <div className="h-56 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={trendData} margin={{ left: -12, right: 16, top: 8, bottom: 4 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E4E2DA" />
+                <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#536275" }} />
+                <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: "#536275" }} />
+                <Tooltip contentStyle={{ borderRadius: 8, border: "1px solid #E4E2DA", fontSize: 12 }} />
+                <Line type="monotone" dataKey="ats" name="ATS Score" stroke="#1E3A5F" strokeWidth={2.5} dot={{ r: 3 }} />
+                <Line type="monotone" dataKey="placement" name="Placement Readiness" stroke="#8C6D2E" strokeWidth={2.5} dot={{ r: 3 }} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function MetricCell({ label, value, sub }) {
+  return (
+    <div className="p-4 sm:p-5">
+      <p className="text-xs font-medium text-muted">{label}</p>
+      <p className="text-2xl font-bold tabular-nums text-ink mt-1">{value}</p>
+      <p className="text-xs text-muted mt-0.5 truncate">{sub}</p>
+    </div>
+  );
+}

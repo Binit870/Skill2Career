@@ -132,7 +132,7 @@ npm run dev             # nodemon, http://localhost:5000
 
 ```bash
 cd ml-service
-python -m venv venv && source venv/bin/activate   # Windows: venv\Scripts\activate
+python -m venv venv && source venv/bin/activate or .\venv\Scripts\Activate.ps1  # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env
 uvicorn main:app --reload --port 8000

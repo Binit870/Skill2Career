@@ -1,14 +1,23 @@
 User-agent: *
 Allow: /
+Allow: /jobs
+Allow: /companies
+Allow: /employers
+Allow: /pricing
+Allow: /resources
 Allow: /about
 Allow: /features
 Allow: /how-it-works
 Allow: /faq
+Allow: /security
+Allow: /privacy
+Allow: /terms
+Allow: /cookies
 Allow: /contact
-Allow: /login
-Allow: /signup
+Allow: /llms.txt
+Allow: /llms-full.txt
 
-# Authenticated app areas add no SEO value and shouldn't be indexed
+# Private authenticated areas
 Disallow: /student/
 Disallow: /recruiter/
 Disallow: /student-dashboard

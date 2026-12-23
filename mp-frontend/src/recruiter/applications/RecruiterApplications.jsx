@@ -68,7 +68,7 @@ export default function RecruiterApplications() {
         .app-card:hover {
           transform: translateY(-2px);
           box-shadow: 0 8px 28px rgba(13,21,18,0.10);
-          border-color: #BBDACE;
+          border-color: #C4D3E5;
         }
         .app-card:active { transform: translateY(0); }
 
@@ -104,7 +104,7 @@ export default function RecruiterApplications() {
           100% { background-position: 400px 0; }
         }
         .shimmer {
-          background: linear-gradient(90deg, #F1EFE7 25%, #E7E4DA 50%, #F1EFE7 75%);
+          background: linear-gradient(90deg, #F1EFE7 25%, #E4E2DA 50%, #F1EFE7 75%);
           background-size: 800px 100%;
           animation: shimmer 1.4s infinite;
           border-radius: 8px;

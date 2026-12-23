@@ -26,17 +26,14 @@ router.get("/test", (req, res) => {
 /* ANALYZE RESUME */
 router.post("/analyze", protect, mlLimiter, upload.single("resume"), analyzeResume);
 
-
 router.get("/latest", protect, getLatest);
-
 
 router.get("/", protect, getResume);
 
-
 router.post("/create", protect, createOrUpdateResume);
 
-
 router.delete("/", protect, deleteResume);
+
 router.get("/history", protect, getHistory);
 
 export default router;

@@ -14,7 +14,7 @@ const faqData = [
       },
       {
         q: "Do I have to pay to use Skill2Career?",
-        a: "No, it is completely free  . Job seekers can use the resume builder, apply to jobs, and get matches for free. Recruiters get three active job posts for free. If you need unlimited posts, advanced search, or analytics, we have a Pro plan starting at ₹999/month."
+        a: "Skill2Career is completely free for students and job seekers — including the resume builder, ATS analyzer, mock interviews, assessments, and job applications. Recruiter Starter tools are free during beta, and universities or high-volume teams can contact us for custom plans."
       },
       {
         q: "Who is Skill2Career for?",
@@ -126,6 +126,21 @@ export default function Faq() {
         title="Frequently Asked Questions"
         description="Answers to common questions about Skill2Career — resume building, applications, mock interviews, assessments, and recruiter tools."
         path="/faq"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: faqData.flatMap((section) =>
+            section.questions.map((item) => ({
+              "@type": "Question",
+              name: item.q,
+              acceptedAnswer: { "@type": "Answer", text: item.a },
+            }))
+          ),
+        }}
+        breadcrumbs={[
+          { name: "Home", path: "/" },
+          { name: "FAQ", path: "/faq" },
+        ]}
       />
       {/* HERO */}
       <section className="relative pt-20 pb-16 md:pt-32 md:pb-24 overflow-hidden border-b border-mist">
